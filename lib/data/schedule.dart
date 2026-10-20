@@ -1,5 +1,14 @@
 import 'game.dart';
 
+/// Where a week's spreads came from and when they were pulled. Update it
+/// with the spreads each week. Weeks without an entry show no note.
+const Map<int, SpreadSource> spreadSources = {
+  7: SpreadSource(
+    source: 'eDraft (avg of sportsbooks)',
+    updated: 'Oct 20, 3:48 PM ET',
+  ),
+};
+
 /// 2026 NFL schedule through the posted Week 7 slate.
 ///
 /// Scores are blank until the game is final. The spread is the away team's
@@ -651,23 +660,122 @@ const List<Game> schedule = [
     homeScore: 34,
   ),
 
-  // Week 6. Spreads are the away team's number.
-  Game(week: 6, away: 'SEA', home: 'DEN', spread: -1.5),
-  Game(week: 6, away: 'HOU', home: 'JAX', spread: 3, note: 'London'),
-  Game(week: 6, away: 'CHI', home: 'ATL', spread: -1.5),
-  Game(week: 6, away: 'BAL', home: 'CLE', spread: -2.5),
-  Game(week: 6, away: 'TEN', home: 'IND', spread: 6.5),
-  Game(week: 6, away: 'NYJ', home: 'NE', spread: 7),
-  Game(week: 6, away: 'NO', home: 'NYG', spread: -1.5),
-  Game(week: 6, away: 'CAR', home: 'PHI', spread: 2.5),
-  Game(week: 6, away: 'PIT', home: 'TB', spread: -3),
-  Game(week: 6, away: 'ARI', home: 'LAR', spread: 10.5),
-  Game(week: 6, away: 'LAC', home: 'KC', spread: 7.5),
-  Game(week: 6, away: 'BUF', home: 'LV', spread: -4.5),
-  Game(week: 6, away: 'DAL', home: 'GB', spread: -2.5),
-  Game(week: 6, away: 'WSH', home: 'SF', spread: 7.5),
+  // Week 6
+  Game(
+    week: 6,
+    away: 'SEA',
+    home: 'DEN',
+    spread: -1.5,
+    awayScore: 14,
+    homeScore: 17,
+  ),
+  Game(
+    week: 6,
+    away: 'HOU',
+    home: 'JAX',
+    spread: 3,
+    awayScore: 34,
+    homeScore: 31,
+    note: 'London',
+  ),
+  Game(
+    week: 6,
+    away: 'CHI',
+    home: 'ATL',
+    spread: -1.5,
+    awayScore: 31,
+    homeScore: 23,
+  ),
+  Game(
+    week: 6,
+    away: 'BAL',
+    home: 'CLE',
+    spread: -2.5,
+    awayScore: 10,
+    homeScore: 13,
+  ),
+  Game(
+    week: 6,
+    away: 'TEN',
+    home: 'IND',
+    spread: 6.5,
+    awayScore: 26,
+    homeScore: 20,
+  ),
+  Game(
+    week: 6,
+    away: 'NYJ',
+    home: 'NE',
+    spread: 7,
+    awayScore: 19,
+    homeScore: 26,
+  ),
+  Game(
+    week: 6,
+    away: 'NO',
+    home: 'NYG',
+    spread: -1.5,
+    awayScore: 34,
+    homeScore: 27,
+  ),
+  Game(
+    week: 6,
+    away: 'CAR',
+    home: 'PHI',
+    spread: 2.5,
+    awayScore: 25,
+    homeScore: 14,
+  ),
+  Game(
+    week: 6,
+    away: 'PIT',
+    home: 'TB',
+    spread: -3,
+    awayScore: 26,
+    homeScore: 19,
+  ),
+  Game(
+    week: 6,
+    away: 'ARI',
+    home: 'LAR',
+    spread: 10.5,
+    awayScore: 18,
+    homeScore: 16,
+  ),
+  Game(
+    week: 6,
+    away: 'LAC',
+    home: 'KC',
+    spread: 7.5,
+    awayScore: 6,
+    homeScore: 22,
+  ),
+  Game(
+    week: 6,
+    away: 'BUF',
+    home: 'LV',
+    spread: -4.5,
+    awayScore: 33,
+    homeScore: 30,
+  ),
+  Game(
+    week: 6,
+    away: 'DAL',
+    home: 'GB',
+    spread: -2.5,
+    awayScore: 13,
+    homeScore: 23,
+  ),
+  Game(
+    week: 6,
+    away: 'WSH',
+    home: 'SF',
+    spread: 7.5,
+    awayScore: 17,
+    homeScore: 23,
+  ),
 
-  // Week 7. Later weeks have no line yet.
+  // Week 7. Spreads are the away team's number. Later weeks have no line yet.
   Game(week: 7, away: 'NE', home: 'CHI', spread: 3),
   Game(week: 7, away: 'PIT', home: 'NO', spread: -3.5, note: 'France'),
   Game(week: 7, away: 'SF', home: 'ATL', spread: -3.5),

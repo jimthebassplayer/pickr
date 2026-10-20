@@ -8,12 +8,14 @@ enum WeekPhase { past, current, future }
 class TeamResultLine {
   const TeamResultLine({
     required this.won,
+    this.tied = false,
     required this.teamScore,
     required this.opponentScore,
     required this.place,
   });
 
   final bool won;
+  final bool tied;
   final int teamScore;
   final int opponentScore;
 
@@ -21,7 +23,7 @@ class TeamResultLine {
   final String place;
 
   String get label {
-    final mark = won ? 'W' : 'L';
+    final mark = tied ? 'T' : (won ? 'W' : 'L');
     return '$mark $teamScore-$opponentScore at $place';
   }
 }
@@ -30,16 +32,18 @@ class TeamSnapshot {
   const TeamSnapshot({
     required this.wins,
     required this.losses,
+    this.ties = 0,
     required this.recent,
   });
 
   final int wins;
   final int losses;
+  final int ties;
 
   /// Most recent game first. At most two.
   final List<TeamResultLine> recent;
 
-  String get record => '($wins-$losses)';
+  String get record => ties == 0 ? '($wins-$losses)' : '($wins-$losses-$ties)';
 }
 
 WeekPhase weekPhase(int week) {
@@ -65,7 +69,6 @@ TeamSnapshot snapshotEnteringWeek(String code, int week) {
     if (!atHome && game.away != code) continue;
     final teamScore = atHome ? game.homeScore! : game.awayScore!;
     final oppScore = atHome ? game.awayScore! : game.homeScore!;
-    if (teamScore == oppScore) continue;
     played.add((
       week: game.week,
       atHome: atHome,
@@ -78,8 +81,11 @@ TeamSnapshot snapshotEnteringWeek(String code, int week) {
 
   var wins = 0;
   var losses = 0;
+  var ties = 0;
   for (final game in played) {
-    if (game.teamScore > game.oppScore) {
+    if (game.teamScore == game.oppScore) {
+      ties++;
+    } else if (game.teamScore > game.oppScore) {
       wins++;
     } else {
       losses++;
@@ -90,12 +96,13 @@ TeamSnapshot snapshotEnteringWeek(String code, int week) {
     for (final game in played.take(2))
       TeamResultLine(
         won: game.teamScore > game.oppScore,
+        tied: game.teamScore == game.oppScore,
         teamScore: game.teamScore,
         opponentScore: game.oppScore,
         place: game.atHome ? 'home' : nicknameOf(game.home),
       ),
   ];
-  return TeamSnapshot(wins: wins, losses: losses, recent: recent);
+  return TeamSnapshot(wins: wins, losses: losses, ties: ties, recent: recent);
 }
 
 Set<String> teamsUsedBefore(int week, Map<int, String> picks) {
@@ -314,13 +321,14 @@ String? cardStatus(Game game) {
 }
 
 /// True if [pick] won, false if it lost, null if the game is not final,
-/// the pick is not in the game, or the score is tied.
-bool? pickWon(Game game, String? pick) {
+/// or the pick is not in the game. A tie is a loss while [tieCountsAsLoss]
+/// is on, otherwise null.
+bool? pickWon(Game game, String? pick, {bool tieIsLoss = tieCountsAsLoss}) {
   if (pick == null || !game.isFinal) return null;
   if (pick != game.away && pick != game.home) return null;
   final teamScore = pick == game.home ? game.homeScore! : game.awayScore!;
   final oppScore = pick == game.home ? game.awayScore! : game.homeScore!;
-  if (teamScore == oppScore) return null;
+  if (teamScore == oppScore) return tieIsLoss ? false : null;
   return teamScore > oppScore;
 }
 
@@ -347,3 +355,6 @@ DotTone dotTone({
 }
 
 enum DotTone { accent, light, dim }
+
+/// Source note for a week's spreads, or empty when none is recorded.
+String spreadSourceLine(int week) => spreadSources[week]?.label ?? '';

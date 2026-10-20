@@ -274,6 +274,19 @@ class _SheetScreenState extends State<SheetScreen> {
                     ),
                   ),
                 ],
+                if (spreadSourceLine(_week).isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    spreadSourceLine(_week),
+                    key: const Key('spread-source'),
+                    style: const TextStyle(
+                      fontFamily: kBodyFont,
+                      fontSize: 12,
+                      height: 1.35,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Expanded(
                   child: games.isEmpty

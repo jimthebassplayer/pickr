@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('fresh install opens on week 1 and keeps week 6 closed', (
+  testWidgets('fresh install opens on week 1 and keeps week 7 closed', (
     tester,
   ) async {
     await openSheet(tester);
@@ -86,7 +86,7 @@ void main() {
     expect(find.byKey(const Key('dot-18')), findsOneWidget);
     expect(find.text('Enter the team you picked for Week 1'), findsOneWidget);
     expect(
-      find.text('Still open: Week 1, Week 2, Week 3, Week 4, Week 5'),
+      find.text('Still open: Week 1, Week 2, Week 3, Week 4, Week 5, Week 6'),
       findsOneWidget,
     );
 
@@ -119,27 +119,28 @@ void main() {
       'Week 2',
     );
 
-    await jumpTo(tester, 6);
+    await jumpTo(tester, 7);
     expect(
       tester.widget<Text>(find.byKey(const Key('week-title'))).data,
-      'Week 6',
+      'Week 7',
     );
     expect(
-      find.text('Week 6 stays closed until Weeks 1–5 are filled in.'),
+      find.text('Week 7 stays closed until Weeks 1–6 are filled in.'),
       findsOneWidget,
     );
     expect(
-      find.text('Still open: Week 1, Week 2, Week 3, Week 4, Week 5'),
+      find.text('Still open: Week 1, Week 2, Week 3, Week 4, Week 5, Week 6'),
       findsOneWidget,
     );
 
-    await tapTeam(tester, 'SEA');
+    await tapTeam(tester, 'NYG');
     expect(find.byIcon(Icons.check), findsNothing);
     expect(find.byIcon(Icons.close), findsNothing);
-    expect(teamIsSelected(tester, 'SEA'), isFalse);
+    expect(teamIsSelected(tester, 'NYG'), isFalse);
     expect(
       find.text(
-        "You haven't picked for Week 1, Week 2, Week 3, Week 4, Week 5 yet.",
+        "You haven't picked for Week 1, Week 2, Week 3, Week 4, Week 5, "
+        'Week 6 yet.',
       ),
       findsOneWidget,
     );
@@ -286,43 +287,31 @@ void main() {
     tester,
   ) async {
     await openSheet(tester);
-    await jumpTo(tester, 6);
+    await jumpTo(tester, 7);
     await tester.tap(find.byKey(const Key('next-week')));
     await tester.pumpAndSettle();
 
     expect(
       tester.widget<Text>(find.byKey(const Key('week-title'))).data,
-      'Week 7',
+      'Week 8',
     );
     final missing = [
-      for (var week = 1; week < 7; week++) 'Week $week',
+      for (var week = 1; week < 8; week++) 'Week $week',
     ].join(', ');
     expect(find.text("You haven't picked for $missing yet."), findsOneWidget);
     expect(find.byKey(const Key('matchup-list')), findsOneWidget);
-    expect(find.text('+9.5'), findsOneWidget);
-    final france = find.byKey(const Key('game-PIT-NO'));
-    await tester.scrollUntilVisible(france, 400);
-    expect(
-      find.descendant(of: france, matching: find.text('France')),
-      findsOneWidget,
-    );
-    final seattle = find.byKey(const Key('game-KC-SEA'));
-    await tester.scrollUntilVisible(seattle, 400);
-    expect(
-      find.descendant(of: seattle, matching: find.text('+2.5')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('spread-source')), findsNothing);
 
-    await tapTeam(tester, 'SEA');
-    expect(teamIsSelected(tester, 'SEA'), isFalse);
+    await tapTeam(tester, 'ARI');
+    expect(teamIsSelected(tester, 'ARI'), isFalse);
     expect(find.text("You haven't picked for $missing yet."), findsNWidgets(2));
 
-    await jumpTo(tester, 8);
-    final week8Missing = [
-      for (var week = 1; week < 8; week++) 'Week $week',
+    await jumpTo(tester, 9);
+    final week9Missing = [
+      for (var week = 1; week < 9; week++) 'Week $week',
     ].join(', ');
     expect(
-      find.text("You haven't picked for $week8Missing yet."),
+      find.text("You haven't picked for $week9Missing yet."),
       findsOneWidget,
     );
     expect(find.text('—'), findsNothing);
@@ -341,61 +330,73 @@ void main() {
         4: 'DAL',
         5: 'PHI',
         6: 'IND',
+        7: 'HOU',
       }),
     );
-    await jumpTo(tester, 7);
+    await jumpTo(tester, 8);
     expect(find.byKey(const Key('still-open')), findsNothing);
     expect(
-      find.text('Week 7 — look only, not open for picks.'),
+      find.text('Week 8 — look only, not open for picks.'),
       findsOneWidget,
     );
 
-    await tapTeam(tester, 'NYG');
-    expect(teamIsSelected(tester, 'NYG'), isFalse);
+    await tapTeam(tester, 'ARI');
+    expect(teamIsSelected(tester, 'ARI'), isFalse);
     expect(
-      find.text('Week 7 — look only, not open for picks.'),
+      find.text('Week 8 — look only, not open for picks.'),
       findsNWidgets(2),
     );
   });
 
-  testWidgets('week 6 shows week 5 records, results, and the away spread', (
+  testWidgets('week 7 shows week 6 records, results, and the away spread', (
     tester,
   ) async {
     await openSheet(tester);
-    await jumpTo(tester, 6);
+    await jumpTo(tester, 7);
 
-    await tester.scrollUntilVisible(find.text('London'), 400);
-    expect(find.text('London'), findsOneWidget);
+    expect(
+      find.text(
+        'Spreads from eDraft (avg of sportsbooks), updated Oct 20, 3:48 PM ET',
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(find.text('France'), 400);
+    expect(find.text('France'), findsOneWidget);
 
-    final card = find.byKey(const Key('game-SEA-DEN'));
+    final card = find.byKey(const Key('game-KC-SEA'));
     await tester.scrollUntilVisible(card, 400);
     await tester.pumpAndSettle();
 
     expect(
       find.descendant(
         of: card,
-        matching: find.textContaining('Seahawks (3-2)'),
+        matching: find.textContaining('Seahawks (3-3)'),
       ),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.textContaining('Broncos (3-2)')),
+      find.descendant(of: card, matching: find.textContaining('Chiefs (5-0)')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('-1.5')),
-      findsOneWidget,
-    );
-    expect(find.descendant(of: card, matching: find.text('at')), findsWidgets);
-    expect(
-      find.descendant(of: card, matching: find.text('L 29-32 at home')),
+      find.descendant(of: card, matching: find.text('+2.5')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('W 23-17 at Chargers')),
+      find.descendant(of: card, matching: find.text('L 14-17 at Broncos')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('W 22-6 at home')),
       findsOneWidget,
     );
     expect(find.textContaining('FINAL'), findsNothing);
+  });
+
+  testWidgets('a past week has no spread source note', (tester) async {
+    await openSheet(tester);
+    await jumpTo(tester, 6);
+    expect(find.byKey(const Key('spread-source')), findsNothing);
   });
 
   testWidgets('every posted week lays out on a phone', (tester) async {

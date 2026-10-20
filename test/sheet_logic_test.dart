@@ -10,7 +10,7 @@ import 'package:pickr/persistence/pick_store.dart';
 void main() {
   test('schedule covers the posted 2026 slate', () {
     expect(teamNicknames, hasLength(32));
-    expect(currentWeek, 6);
+    expect(currentWeek, 7);
     expect(seasonWeeks, 18);
 
     for (var week = 1; week <= 4; week++) {
@@ -33,11 +33,15 @@ void main() {
 
     final week6 = gamesForWeek(6);
     expect(week6, hasLength(14));
-    expect(week6.every((game) => !game.isFinal), isTrue);
+    expect(week6.every((game) => game.isFinal), isTrue);
     expect(week6.every((game) => game.spread != null), isTrue);
 
+    final week7 = gamesForWeek(7);
+    expect(week7, hasLength(14));
+    expect(week7.every((game) => !game.isFinal), isTrue);
+    expect(week7.every((game) => game.spread != null), isTrue);
+
     const futureCounts = {
-      7: 14,
       8: 14,
       9: 15,
       10: 14,
@@ -62,9 +66,8 @@ void main() {
         hasLength(teams.length),
         reason: 'week ${entry.key}',
       );
-      final lined = entry.key == 7;
       expect(
-        games.every((game) => (game.spread != null) == lined),
+        games.every((game) => game.spread == null),
         isTrue,
         reason: 'week ${entry.key} spreads',
       );
@@ -143,7 +146,9 @@ void main() {
     final london = schedule.firstWhere(
       (game) => game.week == 6 && game.note == 'London',
     );
-    expect(cardStatus(london), 'London');
+    expect(cardStatus(london), 'FINAL · London');
+    final france = schedule.firstWhere((game) => game.note == 'France');
+    expect(cardStatus(france), 'France');
     final londonFinal = schedule.firstWhere(
       (game) => game.week == 5 && game.note == 'London',
     );
@@ -208,6 +213,15 @@ void main() {
   });
 
   test('week copy, locks, and navigation', () {
+    const throughSix = {
+      1: 'NE',
+      2: 'GB',
+      3: 'KC',
+      4: 'DAL',
+      5: 'SEA',
+      6: 'IND',
+    };
+    const throughSeven = {...throughSix, 7: 'HOU'};
     expect(weekInstruction(1, {}), 'Enter the team you picked for Week 1');
     expect(weekInstruction(1, {1: 'SEA'}), isEmpty);
     expect(weekInstruction(2, {}), "You haven't picked for Week 1 yet.");
@@ -217,13 +231,10 @@ void main() {
     );
     expect(weekInstruction(2, {1: 'SEA', 2: 'ARI'}), isEmpty);
     expect(
-      weekInstruction(6, {}),
-      'Week 6 stays closed until Weeks 1–5 are filled in.',
+      weekInstruction(7, {}),
+      'Week 7 stays closed until Weeks 1–6 are filled in.',
     );
-    expect(
-      weekInstruction(6, {1: 'NE', 2: 'GB', 3: 'KC', 4: 'DAL', 5: 'SEA'}),
-      isEmpty,
-    );
+    expect(weekInstruction(7, throughSix), isEmpty);
     expect(weekAcceptsPicks(1, {}), isTrue);
     expect(weekAcceptsPicks(2, {}), isFalse);
     expect(weekAcceptsPicks(2, {1: 'SEA'}), isTrue);
@@ -235,17 +246,8 @@ void main() {
       weekAcceptsPicks(6, {1: 'NE', 2: 'GB', 3: 'KC', 4: 'DAL', 5: 'SEA'}),
       isTrue,
     );
-    expect(
-      weekAcceptsPicks(7, {
-        1: 'NE',
-        2: 'GB',
-        3: 'KC',
-        4: 'DAL',
-        5: 'SEA',
-        6: 'IND',
-      }),
-      isFalse,
-    );
+    expect(weekAcceptsPicks(7, throughSix), isTrue);
+    expect(weekAcceptsPicks(8, throughSeven), isFalse);
 
     expect(
       futureWeekInstruction(6, posted: false),
@@ -257,19 +259,13 @@ void main() {
       'Week 6 — look only, not open for picks.',
     );
     expect(
-      weekInstruction(7, {}),
-      "You haven't picked for Week 1, Week 2, Week 3, Week 4, Week 5, Week 6 yet.",
+      weekInstruction(8, {}),
+      "You haven't picked for Week 1, Week 2, Week 3, Week 4, Week 5, Week 6, "
+      'Week 7 yet.',
     );
     expect(
-      weekInstruction(7, {
-        1: 'NE',
-        2: 'GB',
-        3: 'KC',
-        4: 'DAL',
-        5: 'SEA',
-        6: 'IND',
-      }),
-      'Week 7 — look only, not open for picks.',
+      weekInstruction(8, throughSeven),
+      'Week 8 — look only, not open for picks.',
     );
 
     expect(selectBlockedMessage(1, {}), isNull);
@@ -293,46 +289,47 @@ void main() {
       "You haven't picked for Week 6, Week 7 yet.",
     );
     expect(selectBlockedMessage(6, throughFive), isNull);
+    expect(selectBlockedMessage(7, throughSix), isNull);
     expect(
-      selectBlockedMessage(7, {...throughFive, 6: 'IND'}),
-      'Week 7 — look only, not open for picks.',
+      selectBlockedMessage(8, throughSeven),
+      'Week 8 — look only, not open for picks.',
     );
     expect(selectBlockedMessage(5, caughtUpPicks), isNull);
 
     expect(
       stillOpenLine({}),
-      'Still open: Week 1, Week 2, Week 3, Week 4, Week 5',
+      'Still open: Week 1, Week 2, Week 3, Week 4, Week 5, Week 6',
     );
     expect(
       stillOpenLine({1: 'NE', 3: 'KC'}),
-      'Still open: Week 2, Week 4, Week 5',
+      'Still open: Week 2, Week 4, Week 5, Week 6',
     );
-    expect(stillOpenLine(throughFive), isEmpty);
+    expect(stillOpenLine(throughSix), isEmpty);
 
-    expect(weekMenuLabel(6, {}), 'Week 6 · this week');
+    expect(weekMenuLabel(7, {}), 'Week 7 · this week');
     expect(weekMenuLabel(2, {}), 'Week 2 · needs a pick');
     expect(weekMenuLabel(2, {2: 'GB'}), 'Week 2');
     expect(weekMenuLabel(12, {}), 'Week 12');
 
     final openFinal = Game(
-      week: 6,
-      away: 'SEA',
-      home: 'DEN',
-      spread: -1.5,
+      week: 7,
+      away: 'NE',
+      home: 'CHI',
+      spread: 3,
       awayScore: 10,
       homeScore: 20,
     );
-    final caughtUp = {1: 'NE', 2: 'GB', 3: 'KC', 4: 'DAL', 5: 'SEA'};
+    const caughtUp = throughSix;
     expect(gameAcceptsPicks(openFinal, caughtUp), isFalse);
     expect(cardIsDimmed(openFinal, caughtUp), isTrue);
-    expect(cardIsDimmed(gamesForWeek(6).first, {}), isTrue);
-    expect(cardIsDimmed(gamesForWeek(6).first, caughtUp), isFalse);
+    expect(cardIsDimmed(gamesForWeek(7).first, {}), isTrue);
+    expect(cardIsDimmed(gamesForWeek(7).first, caughtUp), isFalse);
     expect(cardIsDimmed(gamesForWeek(2).first, {}), isFalse);
-    expect(cardIsDimmed(gamesForWeek(7).first, {}), isFalse);
+    expect(cardIsDimmed(gamesForWeek(8).first, {}), isFalse);
     expect(cardIsDimmed(gamesForWeek(12).first, caughtUp), isFalse);
     expect(
       gameAcceptsPicks(
-        const Game(week: 6, away: 'SEA', home: 'DEN', spread: -1.5),
+        const Game(week: 7, away: 'NE', home: 'CHI', spread: 3),
         caughtUp,
       ),
       isTrue,
@@ -406,5 +403,30 @@ void main() {
     expect(decodePicks(null), isEmpty);
     expect(decodePicks('not json'), isEmpty);
     expect(decodePicks('{"1":"NOPE","9":"SEA","0":"GB"}'), {9: 'SEA'});
+  });
+  test('a tie is a survivor loss and shows in the record', () {
+    final tie = gamesForWeek(
+      5,
+    ).singleWhere((game) => game.away == 'NYG' && game.home == 'WSH');
+    expect(tieCountsAsLoss, isTrue);
+    expect(pickWon(tie, 'NYG'), isFalse);
+    expect(pickWon(tie, 'WSH'), isFalse);
+    expect(pickWon(tie, 'NYG', tieIsLoss: false), isNull);
+
+    final giants = snapshotEnteringWeek('NYG', 6);
+    expect(giants.record, '(3-1-1)');
+    expect(giants.recent.first.label, 'T 27-27 at Commanders');
+    expect(snapshotEnteringWeek('NYG', 7).record, '(3-2-1)');
+    expect(snapshotEnteringWeek('WSH', 6).record, '(1-3-1)');
+    expect(snapshotEnteringWeek('SEA', 6).record, '(3-2)');
+  });
+
+  test('spread source note follows the week data', () {
+    expect(
+      spreadSourceLine(7),
+      'Spreads from eDraft (avg of sportsbooks), updated Oct 20, 3:48 PM ET',
+    );
+    expect(spreadSourceLine(6), isEmpty);
+    expect(spreadSourceLine(8), isEmpty);
   });
 }

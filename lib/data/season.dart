@@ -2,6 +2,10 @@
 ///
 /// When a week ends, fill that week's scores in the schedule and set
 /// [currentWeek] to the next week.
-const int currentWeek = 6;
+const int currentWeek = 7;
 
 const int seasonWeeks = 18;
+
+/// Survivor rule: a picked team that ties is out, same as a loss.
+/// Flip to false to treat a tie as neither a win nor a loss.
+const bool tieCountsAsLoss = true;

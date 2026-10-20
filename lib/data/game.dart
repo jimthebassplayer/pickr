@@ -23,3 +23,14 @@ class Game {
 
   bool get isFinal => awayScore != null && homeScore != null;
 }
+
+class SpreadSource {
+  const SpreadSource({required this.source, required this.updated});
+
+  final String source;
+
+  /// Display time the lines were pulled, e.g. 'Oct 20, 3:48 PM ET'.
+  final String updated;
+
+  String get label => 'Spreads from $source, updated $updated';
+}
