@@ -1,9 +1,9 @@
 import 'game.dart';
 
-/// 2026 NFL schedule through the posted Week 5 slate.
+/// 2026 NFL schedule through the posted Week 7 slate.
 ///
 /// Scores are blank until the game is final. The spread is the away team's
-/// number. Notes are site labels only (London, Melbourne, Brazil).
+/// number. Notes are site labels only (London, Melbourne, Brazil, France).
 const List<Game> schedule = [
   // Week 1
   Game(
@@ -528,24 +528,130 @@ const List<Game> schedule = [
     homeScore: 24,
   ),
 
-  // Week 5, not played
-  Game(week: 5, away: 'TB', home: 'DAL', spread: 9.5),
-  Game(week: 5, away: 'PHI', home: 'JAX', spread: 3, note: 'London'),
-  Game(week: 5, away: 'CHI', home: 'GB', spread: 2.5),
-  Game(week: 5, away: 'HOU', home: 'TEN', spread: -6.5),
-  Game(week: 5, away: 'CIN', home: 'MIA', spread: -8.5),
-  Game(week: 5, away: 'LV', home: 'NE', spread: 3.5),
-  Game(week: 5, away: 'MIN', home: 'NO', spread: -2.5),
-  Game(week: 5, away: 'CLE', home: 'NYJ', spread: 2.5),
-  Game(week: 5, away: 'IND', home: 'PIT', spread: 2.5),
-  Game(week: 5, away: 'NYG', home: 'WSH', spread: 2.5),
-  Game(week: 5, away: 'DEN', home: 'LAC', spread: -2.5),
-  Game(week: 5, away: 'DET', home: 'ARI', spread: -5.5),
-  Game(week: 5, away: 'SF', home: 'SEA', spread: 3),
-  Game(week: 5, away: 'BAL', home: 'ATL', spread: -6),
-  Game(week: 5, away: 'BUF', home: 'LAR', spread: 2.5),
+  // Week 5
+  Game(
+    week: 5,
+    away: 'TB',
+    home: 'DAL',
+    spread: 9.5,
+    awayScore: 24,
+    homeScore: 16,
+  ),
+  Game(
+    week: 5,
+    away: 'PHI',
+    home: 'JAX',
+    spread: 3,
+    awayScore: 17,
+    homeScore: 19,
+    note: 'London',
+  ),
+  Game(
+    week: 5,
+    away: 'CHI',
+    home: 'GB',
+    spread: 2.5,
+    awayScore: 7,
+    homeScore: 31,
+  ),
+  Game(
+    week: 5,
+    away: 'HOU',
+    home: 'TEN',
+    spread: -6.5,
+    awayScore: 26,
+    homeScore: 3,
+  ),
+  Game(
+    week: 5,
+    away: 'CIN',
+    home: 'MIA',
+    spread: -8.5,
+    awayScore: 31,
+    homeScore: 24,
+  ),
+  Game(
+    week: 5,
+    away: 'LV',
+    home: 'NE',
+    spread: 3.5,
+    awayScore: 17,
+    homeScore: 45,
+  ),
+  Game(
+    week: 5,
+    away: 'MIN',
+    home: 'NO',
+    spread: -2.5,
+    awayScore: 23,
+    homeScore: 13,
+  ),
+  Game(
+    week: 5,
+    away: 'CLE',
+    home: 'NYJ',
+    spread: 2.5,
+    awayScore: 12,
+    homeScore: 17,
+  ),
+  Game(
+    week: 5,
+    away: 'IND',
+    home: 'PIT',
+    spread: 2.5,
+    awayScore: 22,
+    homeScore: 34,
+  ),
+  Game(
+    week: 5,
+    away: 'NYG',
+    home: 'WSH',
+    spread: 2.5,
+    awayScore: 27,
+    homeScore: 27,
+  ),
+  Game(
+    week: 5,
+    away: 'DEN',
+    home: 'LAC',
+    spread: -2.5,
+    awayScore: 23,
+    homeScore: 17,
+  ),
+  Game(
+    week: 5,
+    away: 'DET',
+    home: 'ARI',
+    spread: -5.5,
+    awayScore: 45,
+    homeScore: 21,
+  ),
+  Game(
+    week: 5,
+    away: 'SF',
+    home: 'SEA',
+    spread: 3,
+    awayScore: 32,
+    homeScore: 29,
+  ),
+  Game(
+    week: 5,
+    away: 'BAL',
+    home: 'ATL',
+    spread: -6,
+    awayScore: 30,
+    homeScore: 23,
+  ),
+  Game(
+    week: 5,
+    away: 'BUF',
+    home: 'LAR',
+    spread: 2.5,
+    awayScore: 37,
+    homeScore: 34,
+  ),
 
-  // Week 6. Spreads are the away team's number. Later weeks have no line yet.
+  // Week 6. Spreads are the away team's number.
   Game(week: 6, away: 'SEA', home: 'DEN', spread: -1.5),
   Game(week: 6, away: 'HOU', home: 'JAX', spread: 3, note: 'London'),
   Game(week: 6, away: 'CHI', home: 'ATL', spread: -1.5),
@@ -561,21 +667,21 @@ const List<Game> schedule = [
   Game(week: 6, away: 'DAL', home: 'GB', spread: -2.5),
   Game(week: 6, away: 'WSH', home: 'SF', spread: 7.5),
 
-  // Week 7
-  Game(week: 7, away: 'NE', home: 'CHI'),
-  Game(week: 7, away: 'PIT', home: 'NO', note: 'France'),
-  Game(week: 7, away: 'SF', home: 'ATL'),
-  Game(week: 7, away: 'CLE', home: 'TEN'),
-  Game(week: 7, away: 'IND', home: 'MIN'),
-  Game(week: 7, away: 'MIA', home: 'NYJ'),
-  Game(week: 7, away: 'TB', home: 'CAR'),
-  Game(week: 7, away: 'CIN', home: 'BAL'),
-  Game(week: 7, away: 'NYG', home: 'HOU'),
-  Game(week: 7, away: 'DEN', home: 'ARI'),
-  Game(week: 7, away: 'GB', home: 'DET'),
-  Game(week: 7, away: 'LAR', home: 'LV'),
-  Game(week: 7, away: 'KC', home: 'SEA'),
-  Game(week: 7, away: 'DAL', home: 'PHI'),
+  // Week 7. Later weeks have no line yet.
+  Game(week: 7, away: 'NE', home: 'CHI', spread: 3),
+  Game(week: 7, away: 'PIT', home: 'NO', spread: -3.5, note: 'France'),
+  Game(week: 7, away: 'SF', home: 'ATL', spread: -3.5),
+  Game(week: 7, away: 'CLE', home: 'TEN', spread: -1.5),
+  Game(week: 7, away: 'IND', home: 'MIN', spread: 6.5),
+  Game(week: 7, away: 'MIA', home: 'NYJ', spread: 4.5),
+  Game(week: 7, away: 'TB', home: 'CAR', spread: 3.5),
+  Game(week: 7, away: 'CIN', home: 'BAL', spread: 2.5),
+  Game(week: 7, away: 'NYG', home: 'HOU', spread: 9.5),
+  Game(week: 7, away: 'DEN', home: 'ARI', spread: -4.5),
+  Game(week: 7, away: 'GB', home: 'DET', spread: 3),
+  Game(week: 7, away: 'LAR', home: 'LV', spread: -4.5),
+  Game(week: 7, away: 'KC', home: 'SEA', spread: 2.5),
+  Game(week: 7, away: 'DAL', home: 'PHI', spread: -4.5),
 
   // Week 8
   Game(week: 8, away: 'CAR', home: 'GB'),
