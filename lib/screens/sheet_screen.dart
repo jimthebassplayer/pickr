@@ -8,10 +8,23 @@ import '../theme/app_theme.dart';
 import '../widgets/matchup_card.dart';
 
 class SheetScreen extends StatefulWidget {
-  const SheetScreen({super.key, required this.store, required this.favorites});
+  const SheetScreen({
+    super.key,
+    required this.store,
+    required this.favorites,
+    this.onBack,
+    this.subtitle,
+  });
 
   final PickStore store;
   final FavoriteStore favorites;
+
+  /// Shows a back button above the week when the sheet was opened from the
+  /// league list.
+  final VoidCallback? onBack;
+
+  /// Shown next to SURVIVOR, e.g. the league name.
+  final String? subtitle;
 
   @override
   State<SheetScreen> createState() => _SheetScreenState();
@@ -184,7 +197,35 @@ class _SheetScreenState extends State<SheetScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('SURVIVOR', style: labelStyle(size: 12)),
+                if (widget.onBack == null)
+                  Text('SURVIVOR', style: labelStyle(size: 12))
+                else
+                  Row(
+                    children: [
+                      InkWell(
+                        key: const Key('sheet-back'),
+                        onTap: widget.onBack,
+                        borderRadius: BorderRadius.circular(8),
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(0, 4, 8, 4),
+                          child: Icon(
+                            Icons.arrow_back,
+                            size: 20,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          widget.subtitle == null
+                              ? 'SURVIVOR'
+                              : 'SURVIVOR · ${widget.subtitle!.toUpperCase()}',
+                          style: labelStyle(size: 12),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
