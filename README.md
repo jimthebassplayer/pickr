@@ -2,7 +2,7 @@
 
 Personal NFL survivor sheet for the 2026 season. One phone, one set of picks, saved on the device. No account and no server.
 
-Weeks 1–8 are final. Week 9 is the open week. Weeks 10–18 can be looked at any time, with or without earlier picks. Weeks 1–7 and 9 have spreads; week 8 and later weeks without a posted line leave that spot blank. A week cannot be picked until every earlier week has a pick, and weeks 10–18 stay look-only. The app opens on Week 1. Tap a selected team again to clear that week only. A hollow star on a team marks a favorite; filled yellow means it is one. Favorites sort under the selected game.
+Weeks 1–9 are final. Week 10 is the open week. Weeks 11–18 can be looked at any time, with or without earlier picks. Weeks 1–7, 9, and 10 have spreads; week 8 and later weeks without a posted line leave that spot blank. A week cannot be picked until every earlier week has a pick, and weeks 10–18 stay look-only. The app opens on Week 1. Tap a selected team again to clear that week only. A hollow star on a team marks a favorite; filled yellow means it is one. Favorites sort under the selected game.
 
 When a week ends, add that week's scores in `lib/data/schedule.dart` and set `currentWeek` in `lib/data/season.dart` to the next week. When you add a week's spreads, also add its source and pull time to `spreadSources` in `lib/data/schedule.dart`; the sheet shows that note above the matchups.
 
