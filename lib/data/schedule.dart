@@ -1266,11 +1266,40 @@ const List<Game> schedule = [
     homeScore: 22,
   ),
 
-  // Week 12. Spreads are the away team's number. Later weeks have no line yet.
-  Game(week: 12, away: 'GB', home: 'LAR', spread: 2.5),
-  Game(week: 12, away: 'CHI', home: 'DET', spread: -2.5),
-  Game(week: 12, away: 'PHI', home: 'DAL', spread: 8.5),
-  Game(week: 12, away: 'KC', home: 'BUF', spread: 2.5),
+  // Week 12. Wednesday and Thursday games are final; the rest of the
+  // slate is still open. Spreads are the away team's number.
+  Game(
+    week: 12,
+    away: 'GB',
+    home: 'LAR',
+    spread: 2.5,
+    awayScore: 13,
+    homeScore: 26,
+  ),
+  Game(
+    week: 12,
+    away: 'CHI',
+    home: 'DET',
+    spread: -2.5,
+    awayScore: 39,
+    homeScore: 35,
+  ),
+  Game(
+    week: 12,
+    away: 'PHI',
+    home: 'DAL',
+    spread: 8.5,
+    awayScore: 39,
+    homeScore: 38,
+  ),
+  Game(
+    week: 12,
+    away: 'KC',
+    home: 'BUF',
+    spread: 2.5,
+    awayScore: 10,
+    homeScore: 13,
+  ),
   Game(week: 12, away: 'DEN', home: 'PIT', spread: -2.5),
   Game(week: 12, away: 'NO', home: 'CIN', spread: 9.5),
   Game(week: 12, away: 'LV', home: 'CLE', spread: 4.5),

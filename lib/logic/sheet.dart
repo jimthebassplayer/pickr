@@ -313,9 +313,30 @@ String formatSpread(double? spread) {
   return spread > 0 ? '+$digits' : '-$digits';
 }
 
+/// Score as `<Underdog> xx - <Favorite> yy`. A pick'em or missing
+/// spread falls back to away-home order. Uses the same nicknames as the card.
+String finalScoreLine(Game game) {
+  final awayName = nicknameOf(game.away);
+  final homeName = nicknameOf(game.home);
+  final awayScore = game.awayScore!;
+  final homeScore = game.homeScore!;
+  final spread = game.spread;
+  if (spread == null || spread == 0) {
+    return '$awayName $awayScore - $homeName $homeScore';
+  }
+  // Positive away spread means the away team is the underdog.
+  if (spread > 0) {
+    return '$awayName $awayScore - $homeName $homeScore';
+  }
+  return '$homeName $homeScore - $awayName $awayScore';
+}
+
 String? cardStatus(Game game) {
-  if (game.isFinal && game.note != null) return 'FINAL · ${game.note}';
-  if (game.isFinal) return 'FINAL';
+  if (game.isFinal) {
+    final score = finalScoreLine(game);
+    if (game.note != null) return 'Final: $score · ${game.note}';
+    return 'Final: $score';
+  }
   if (game.note != null) return game.note;
   return null;
 }

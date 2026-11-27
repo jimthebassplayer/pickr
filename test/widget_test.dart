@@ -396,7 +396,41 @@ void main() {
       find.descendant(of: card, matching: find.text('W 26-9 at home')),
       findsOneWidget,
     );
-    expect(find.textContaining('FINAL'), findsNothing);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('Final: Chiefs 10 - Bills 13'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a final matchup shows the underdog-favorite score', (
+    tester,
+  ) async {
+    await openSheet(tester);
+    final melbourne = find.byKey(const Key('game-SF-LAR'));
+    await tester.scrollUntilVisible(melbourne, 400);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: melbourne,
+        matching: find.text('Final: 49ers 27 - Rams 7 · Melbourne'),
+      ),
+      findsOneWidget,
+    );
+
+    await jumpTo(tester, 12);
+    final thanksgiving = find.byKey(const Key('game-CHI-DET'));
+    await tester.scrollUntilVisible(thanksgiving, 400);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: thanksgiving,
+        matching: find.text('Final: Lions 35 - Bears 39'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a past week has no spread source note', (tester) async {

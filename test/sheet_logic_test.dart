@@ -63,8 +63,18 @@ void main() {
 
     final week12 = gamesForWeek(12);
     expect(week12, hasLength(16));
-    expect(week12.every((game) => !game.isFinal), isTrue);
     expect(week12.every((game) => game.spread != null), isTrue);
+    final week12Finals = {
+      for (final game in week12.where((game) => game.isFinal))
+        (game.away, game.home, game.awayScore, game.homeScore),
+    };
+    expect(week12Finals, {
+      ('GB', 'LAR', 13, 26),
+      ('CHI', 'DET', 39, 35),
+      ('PHI', 'DAL', 39, 38),
+      ('KC', 'BUF', 10, 13),
+    });
+    expect(week12.where((game) => !game.isFinal), hasLength(12));
 
     const futureCounts = {13: 14, 14: 15, 15: 16, 16: 16, 17: 16, 18: 16};
     for (final entry in futureCounts.entries) {
@@ -155,21 +165,81 @@ void main() {
 
   test('card status keeps the site note', () {
     final melbourne = schedule.firstWhere((game) => game.note == 'Melbourne');
-    expect(cardStatus(melbourne), 'FINAL · Melbourne');
+    expect(cardStatus(melbourne), 'Final: 49ers 27 - Rams 7 · Melbourne');
     final london = schedule.firstWhere(
       (game) => game.week == 6 && game.note == 'London',
     );
-    expect(cardStatus(london), 'FINAL · London');
+    expect(cardStatus(london), 'Final: Texans 34 - Jaguars 31 · London');
     final france = schedule.firstWhere((game) => game.note == 'France');
-    expect(cardStatus(france), 'FINAL · France');
+    expect(cardStatus(france), 'Final: Saints 10 - Steelers 16 · France');
     final londonFinal = schedule.firstWhere(
       (game) => game.week == 5 && game.note == 'London',
     );
-    expect(cardStatus(londonFinal), 'FINAL · London');
+    expect(cardStatus(londonFinal), 'Final: Eagles 17 - Jaguars 19 · London');
     final plain = schedule.firstWhere(
       (game) => game.week == 1 && game.away == 'NE',
     );
-    expect(cardStatus(plain), 'FINAL');
+    expect(cardStatus(plain), 'Final: Patriots 10 - Seahawks 13');
+  });
+
+  test('final score lists the underdog first', () {
+    // Positive away spread: away is the underdog, even if they won.
+    expect(
+      cardStatus(
+        const Game(
+          week: 12,
+          away: 'PHI',
+          home: 'DAL',
+          spread: 8.5,
+          awayScore: 39,
+          homeScore: 38,
+        ),
+      ),
+      'Final: Eagles 39 - Cowboys 38',
+    );
+    // Negative away spread: home is the underdog.
+    expect(
+      cardStatus(
+        const Game(
+          week: 12,
+          away: 'CHI',
+          home: 'DET',
+          spread: -2.5,
+          awayScore: 39,
+          homeScore: 35,
+        ),
+      ),
+      'Final: Lions 35 - Bears 39',
+    );
+    expect(
+      cardStatus(
+        const Game(
+          week: 1,
+          away: 'GB',
+          home: 'MIN',
+          spread: 0,
+          awayScore: 17,
+          homeScore: 20,
+        ),
+      ),
+      'Final: Packers 17 - Vikings 20',
+    );
+    expect(
+      cardStatus(
+        const Game(
+          week: 8,
+          away: 'CLE',
+          home: 'PIT',
+          awayScore: 6,
+          homeScore: 27,
+        ),
+      ),
+      'Final: Browns 6 - Steelers 27',
+    );
+    expect(
+      cardStatus(const Game(week: 12, away: 'DEN', home: 'PIT', spread: -2.5)),
+      isNull,
+    );
   });
 
   test('a used team stays visible until both teams are used', () {
@@ -344,8 +414,14 @@ void main() {
     const caughtUp = throughEleven;
     expect(gameAcceptsPicks(openFinal, caughtUp), isFalse);
     expect(cardIsDimmed(openFinal, caughtUp), isTrue);
-    expect(cardIsDimmed(gamesForWeek(12).first, {}), isTrue);
-    expect(cardIsDimmed(gamesForWeek(12).first, caughtUp), isFalse);
+    final week12Open = gamesForWeek(12).firstWhere((game) => !game.isFinal);
+    final week12Done = gamesForWeek(12).firstWhere((game) => game.isFinal);
+    expect(cardIsDimmed(week12Done, {}), isTrue);
+    expect(cardIsDimmed(week12Open, {}), isTrue);
+    expect(cardIsDimmed(week12Open, caughtUp), isFalse);
+    expect(gameAcceptsPicks(week12Open, caughtUp), isTrue);
+    expect(gameAcceptsPicks(week12Done, caughtUp), isFalse);
+    expect(cardIsDimmed(week12Done, caughtUp), isTrue);
     expect(cardIsDimmed(gamesForWeek(2).first, {}), isFalse);
     expect(cardIsDimmed(gamesForWeek(13).first, {}), isFalse);
     expect(cardIsDimmed(gamesForWeek(13).first, caughtUp), isFalse);
@@ -356,6 +432,15 @@ void main() {
       ),
       isTrue,
     );
+    // Mid-week scores do not change records shown on the week 12 card.
+    expect(snapshotEnteringWeek('CHI', 12).record, '(8-2)');
+    expect(snapshotEnteringWeek('DET', 12).record, '(8-2)');
+    expect(snapshotEnteringWeek('KC', 12).record, '(8-2)');
+    expect(snapshotEnteringWeek('BUF', 12).record, '(9-1)');
+    expect(snapshotEnteringWeek('CHI', 13).record, '(9-2)');
+    expect(snapshotEnteringWeek('DET', 13).record, '(8-3)');
+    expect(snapshotEnteringWeek('KC', 13).record, '(8-3)');
+    expect(snapshotEnteringWeek('BUF', 13).record, '(10-1)');
 
     final week1 = gamesForWeek(1).first;
     expect(gameAcceptsPicks(week1, {}), isTrue);
