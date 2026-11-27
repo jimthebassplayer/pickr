@@ -212,46 +212,89 @@ Map<int, String> picksAfterClearingWeek(Map<int, String> picks, int week) {
   return next;
 }
 
-/// Selected game, then games with a favorite, then the biggest absolute
-/// spread. Games without a line fall back to the away nickname.
-List<Game> orderedGames(
-  List<Game> games, {
-  required String? pick,
-  required Set<String> favorites,
-}) {
-  final sorted = [...games];
-  sorted.sort((a, b) {
-    final byRank = _orderRank(
-      a,
-      pick,
-      favorites,
-    ).compareTo(_orderRank(b, pick, favorites));
-    if (byRank != 0) return byRank;
-    return _compareSpreadThenAway(a, b);
-  });
-  return sorted;
+/// The favored team, or null when the game has no line.
+/// A pick'em (spread 0) treats the home team as the favorite.
+String? favoredTeam(Game game) {
+  final spread = game.spread;
+  if (spread == null) return null;
+  // Pick'em (0) and a positive away spread both favor the home team.
+  return spread < 0 ? game.away : game.home;
 }
 
-int _orderRank(Game game, String? pick, Set<String> favorites) {
-  if (pick != null && (game.away == pick || game.home == pick)) return 0;
-  if (favorites.contains(game.away) || favorites.contains(game.home)) {
-    return 1;
-  }
-  return 2;
+/// The underdog, or null when the game has no line.
+/// A pick'em (spread 0) treats the away team as the underdog.
+String? underdogTeam(Game game) {
+  final spread = game.spread;
+  if (spread == null) return null;
+  return spread < 0 ? game.home : game.away;
 }
 
-int _compareSpreadThenAway(Game a, Game b) {
-  final aSpread = a.spread;
-  final bSpread = b.spread;
-  if (aSpread != null && bSpread != null) {
-    final bySpread = bSpread.abs().compareTo(aSpread.abs());
-    if (bySpread != 0) return bySpread;
-  } else if (aSpread != null) {
-    return -1;
-  } else if (bSpread != null) {
-    return 1;
+/// Unused favorites first (largest line first), then games whose favorite
+/// is used but the underdog is not (smallest line first), then games with
+/// no line. A pick'em uses home as the favorite and away as the underdog,
+/// so spread 0 falls to the bottom of group A or the top of group B.
+/// In [currentWeek] only, finished (locked) games sink below those groups,
+/// keeping the same A/B/no-line order inside that bottom block. Other
+/// weeks leave finished games in place. Both-used games, if passed in,
+/// go last. Ties break by kickoff, then away nickname, then original order.
+List<Game> orderedGames(List<Game> games, {required Set<String> used}) {
+  final indexed = [
+    for (var i = 0; i < games.length; i++) (game: games[i], index: i),
+  ];
+  indexed.sort(
+    (a, b) => _compareMatchups(a.game, b.game, used, a.index, b.index),
+  );
+  return [for (final item in indexed) item.game];
+}
+
+enum _MatchupGroup { favoriteUnused, underdogUnused, noSpread, bothUsed }
+
+_MatchupGroup _matchupGroup(Game game, Set<String> used) {
+  final favorite = favoredTeam(game);
+  final underdog = underdogTeam(game);
+  if (favorite == null || underdog == null) return _MatchupGroup.noSpread;
+  if (!used.contains(favorite)) return _MatchupGroup.favoriteUnused;
+  if (!used.contains(underdog)) return _MatchupGroup.underdogUnused;
+  return _MatchupGroup.bothUsed;
+}
+
+/// Current-week finals are locked and sink below still-open games.
+bool _sinkFinishedCurrentWeek(Game game) {
+  return game.week == currentWeek && game.isFinal;
+}
+
+int _compareMatchups(Game a, Game b, Set<String> used, int aIndex, int bIndex) {
+  final aSink = _sinkFinishedCurrentWeek(a);
+  final bSink = _sinkFinishedCurrentWeek(b);
+  if (aSink != bSink) return aSink ? 1 : -1;
+  final aGroup = _matchupGroup(a, used);
+  final bGroup = _matchupGroup(b, used);
+  final byGroup = aGroup.index.compareTo(bGroup.index);
+  if (byGroup != 0) return byGroup;
+  switch (aGroup) {
+    case _MatchupGroup.favoriteUnused:
+      final bySpread = b.spread!.abs().compareTo(a.spread!.abs());
+      if (bySpread != 0) return bySpread;
+    case _MatchupGroup.underdogUnused:
+      final bySpread = a.spread!.abs().compareTo(b.spread!.abs());
+      if (bySpread != 0) return bySpread;
+    case _MatchupGroup.noSpread:
+    case _MatchupGroup.bothUsed:
+      break;
   }
-  return nicknameOf(a.away).compareTo(nicknameOf(b.away));
+  return _compareKickoffThenAway(a, b, aIndex, bIndex);
+}
+
+int _compareKickoffThenAway(Game a, Game b, int aIndex, int bIndex) {
+  final aKickoff = a.kickoff;
+  final bKickoff = b.kickoff;
+  if (aKickoff != null && bKickoff != null) {
+    final byKickoff = aKickoff.compareTo(bKickoff);
+    if (byKickoff != 0) return byKickoff;
+  }
+  final byAway = nicknameOf(a.away).compareTo(nicknameOf(b.away));
+  if (byAway != 0) return byAway;
+  return aIndex.compareTo(bIndex);
 }
 
 String weekInstruction(int week, Map<int, String> picks) {

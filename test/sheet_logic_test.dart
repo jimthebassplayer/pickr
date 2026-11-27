@@ -454,47 +454,230 @@ void main() {
     expect(dotTone(week: 5, onScreen: 1, picks: {}), DotTone.dim);
   });
 
-  test('matchups sort by pick, then favorites, then spread', () {
-    final games = [
-      const Game(week: 9, away: 'DAL', home: 'IND', spread: 3),
-      const Game(week: 9, away: 'BUF', home: 'MIN', spread: -10),
-      const Game(week: 9, away: 'ARI', home: 'SEA', spread: 10),
-      const Game(week: 9, away: 'CLE', home: 'NO'),
-      const Game(week: 9, away: 'NYJ', home: 'KC'),
-    ];
+  test('matchups sort unused favorites ahead of unused underdogs', () {
+    const bigFavorite = Game(week: 12, away: 'TEN', home: 'JAX', spread: 14.5);
+    const midFavorite = Game(week: 12, away: 'WSH', home: 'ARI', spread: -7.5);
+    const smallFavorite = Game(week: 12, away: 'NE', home: 'LAC', spread: 1.5);
 
+    // Unused favorites: largest line first, then smaller.
     expect(
-      orderedGames(games, pick: null, favorites: {}).map((game) => game.away),
-      ['BUF', 'ARI', 'DAL', 'CLE', 'NYJ'],
+      orderedGames([
+        smallFavorite,
+        bigFavorite,
+        midFavorite,
+      ], used: {}).map((game) => game.away),
+      ['TEN', 'WSH', 'NE'],
+    );
+
+    const usedBigFavorite = Game(
+      week: 12,
+      away: 'NO',
+      home: 'CIN',
+      spread: 9.5,
+    );
+    const usedMidFavorite = Game(
+      week: 12,
+      away: 'PHI',
+      home: 'DAL',
+      spread: 8.5,
+    );
+    const usedSmallFavorite = Game(
+      week: 12,
+      away: 'ATL',
+      home: 'MIN',
+      spread: 6.5,
+    );
+
+    // Favorite-used games sit below every unused-favorite game, and
+    // unused underdogs sort by the smallest line first.
+    expect(
+      orderedGames(
+        [
+          usedBigFavorite,
+          smallFavorite,
+          usedSmallFavorite,
+          midFavorite,
+          usedMidFavorite,
+        ],
+        used: {'CIN', 'DAL', 'MIN'},
+      ).map((game) => game.away),
+      ['WSH', 'NE', 'ATL', 'PHI', 'NO'],
+    );
+
+    const pickEmHomeUnused = Game(week: 12, away: 'GB', home: 'DET', spread: 0);
+    const pickEmHomeUsed = Game(week: 12, away: 'DAL', home: 'NYG', spread: 0);
+
+    expect(favoredTeam(pickEmHomeUnused), 'DET');
+    expect(underdogTeam(pickEmHomeUnused), 'GB');
+
+    // Home unused: pick'em is group A at 0, so it sits under every
+    // unused favorite with a real line.
+    expect(
+      orderedGames(
+        [pickEmHomeUnused, usedSmallFavorite, smallFavorite],
+        used: {'MIN'},
+      ).map((game) => game.away),
+      ['NE', 'GB', 'ATL'],
+    );
+
+    // Home used, away unused: pick'em is group B at 0, so it sits at
+    // the top of the unused-underdog block.
+    expect(
+      orderedGames(
+        [usedSmallFavorite, smallFavorite, pickEmHomeUsed],
+        used: {'MIN', 'NYG'},
+      ).map((game) => game.away),
+      ['NE', 'DAL', 'ATL'],
+    );
+
+    const noLineEarly = Game(week: 8, away: 'CLE', home: 'NO');
+    const noLineLate = Game(week: 8, away: 'NYJ', home: 'KC');
+
+    // Games with no line follow group B, away nickname then original order.
+    expect(
+      orderedGames(
+        [noLineLate, usedBigFavorite, noLineEarly, smallFavorite],
+        used: {'CIN'},
+      ).map((game) => game.away),
+      ['NE', 'NO', 'CLE', 'NYJ'],
+    );
+
+    final earlierKickoff = Game(
+      week: 12,
+      away: 'SEA',
+      home: 'SF',
+      spread: 3.5,
+      kickoff: DateTime.utc(2026, 11, 29, 18, 0),
+    );
+    final laterKickoff = Game(
+      week: 12,
+      away: 'NYJ',
+      home: 'MIA',
+      spread: 3.5,
+      kickoff: DateTime.utc(2026, 11, 29, 21, 25),
+    );
+    expect(
+      orderedGames([
+        laterKickoff,
+        earlierKickoff,
+      ], used: {}).map((game) => game.away),
+      ['SEA', 'NYJ'],
+    );
+
+    // Same kickoff and spread: away nickname, then original (stable) order.
+    final first = Game(
+      week: 12,
+      away: 'CHI',
+      home: 'DET',
+      spread: -2.5,
+      kickoff: DateTime.utc(2026, 11, 26, 18, 0),
+    );
+    final second = Game(
+      week: 12,
+      away: 'CHI',
+      home: 'GB',
+      spread: -2.5,
+      kickoff: DateTime.utc(2026, 11, 26, 18, 0),
+    );
+    // Away names match, so the original order is kept.
+    expect(orderedGames([second, first], used: {}).map((game) => game.home), [
+      'GB',
+      'DET',
+    ]);
+    expect(orderedGames([first, second], used: {}).map((game) => game.home), [
+      'DET',
+      'GB',
+    ]);
+
+    final sameIdentityFirst = Game(
+      week: 12,
+      away: 'KC',
+      home: 'BUF',
+      spread: 2.5,
+    );
+    final sameIdentitySecond = Game(
+      week: 12,
+      away: 'KC',
+      home: 'BUF',
+      spread: 2.5,
+    );
+    expect(orderedGames([sameIdentityFirst, sameIdentitySecond], used: {}), [
+      sameIdentityFirst,
+      sameIdentitySecond,
+    ]);
+    expect(orderedGames([sameIdentitySecond, sameIdentityFirst], used: {}), [
+      sameIdentitySecond,
+      sameIdentityFirst,
+    ]);
+
+    // Current-week finals sink below still-open games, but keep A/B
+    // order inside that bottom block. Other weeks stay put.
+    const openFavorite = Game(week: 12, away: 'NE', home: 'LAC', spread: 1.5);
+    const openUnderdog = Game(week: 12, away: 'ATL', home: 'MIN', spread: 6.5);
+    const openNoLine = Game(week: 12, away: 'CLE', home: 'NO');
+    const finishedBigFavorite = Game(
+      week: 12,
+      away: 'TEN',
+      home: 'JAX',
+      spread: 14.5,
+      awayScore: 10,
+      homeScore: 20,
+    );
+    const finishedSmallFavorite = Game(
+      week: 12,
+      away: 'WSH',
+      home: 'ARI',
+      spread: -7.5,
+      awayScore: 17,
+      homeScore: 20,
+    );
+    const finishedUnderdog = Game(
+      week: 12,
+      away: 'NO',
+      home: 'CIN',
+      spread: 9.5,
+      awayScore: 14,
+      homeScore: 21,
+    );
+    const pastFinishedFavorite = Game(
+      week: 11,
+      away: 'BUF',
+      home: 'TB',
+      spread: 16.5,
+      awayScore: 7,
+      homeScore: 30,
     );
     expect(
       orderedGames(
-        games,
-        pick: null,
-        favorites: {'NYJ'},
-      ).map((game) => game.away),
-      ['NYJ', 'BUF', 'ARI', 'DAL', 'CLE'],
-    );
-    expect(
-      orderedGames(
-        games,
-        pick: 'DAL',
-        favorites: {'NYJ'},
-      ).map((game) => game.away),
-      ['DAL', 'NYJ', 'BUF', 'ARI', 'CLE'],
+        [
+          finishedUnderdog,
+          openUnderdog,
+          finishedBigFavorite,
+          openNoLine,
+          finishedSmallFavorite,
+          openFavorite,
+          pastFinishedFavorite,
+        ],
+        used: {'MIN', 'CIN'},
+      ).map((game) => '${game.away}@${game.home}'),
+      [
+        'BUF@TB', // past week, stays in group A
+        'NE@LAC', // open group A
+        'ATL@MIN', // open group B
+        'CLE@NO', // open, no line
+        'TEN@JAX', // sunk group A, larger line first
+        'WSH@ARI', // sunk group A
+        'NO@CIN', // sunk group B
+      ],
     );
 
-    final week1 = orderedGames(gamesForWeek(1), pick: null, favorites: {});
+    final week1 = orderedGames(gamesForWeek(1), used: {});
     expect(week1.first.away, 'ARI');
     expect(week1.first.home, 'LAC');
     expect(week1[1].away, 'CLE');
 
-    final week7 = orderedGames(gamesForWeek(7), pick: null, favorites: {});
+    final week7 = orderedGames(gamesForWeek(7), used: {});
     expect(week7.first.away, 'NYG');
-    expect(
-      orderedGames(gamesForWeek(7), pick: null, favorites: {'DEN'}).first.away,
-      'DEN',
-    );
   });
 
   test('favorites round-trip through storage encoding', () {

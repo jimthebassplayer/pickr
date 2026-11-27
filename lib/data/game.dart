@@ -7,6 +7,7 @@ class Game {
     this.awayScore,
     this.homeScore,
     this.note,
+    this.kickoff,
   });
 
   final int week;
@@ -20,6 +21,9 @@ class Game {
   final int? awayScore;
   final int? homeScore;
   final String? note;
+
+  /// Kickoff time when known. Used only as a sort tiebreaker.
+  final DateTime? kickoff;
 
   bool get isFinal => awayScore != null && homeScore != null;
 }

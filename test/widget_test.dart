@@ -32,10 +32,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> scrollListToTop(WidgetTester tester) async {
+    final list = find.byKey(const Key('matchup-list'));
+    if (list.evaluate().isEmpty) return;
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(list, const Offset(0, 800));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> revealKey(WidgetTester tester, Key key) async {
+    await scrollListToTop(tester);
+    final finder = find.byKey(key);
+    if (finder.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(finder, 400);
+    }
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapTeam(WidgetTester tester, String code) async {
     await dismissSnackBar(tester);
     final finder = find.byKey(Key('team-$code'));
-    await tester.scrollUntilVisible(finder, 400);
+    await revealKey(tester, Key('team-$code'));
     final rect = tester.getRect(finder);
     await tester.tapAt(Offset(rect.left + 16, rect.center.dy));
     await tester.pumpAndSettle();
@@ -177,6 +196,8 @@ void main() {
 
     await tapTeam(tester, 'NE');
     expect(find.text('Enter the team you picked for Week 1'), findsNothing);
+    await tester.scrollUntilVisible(find.byKey(const Key('team-NE')), 400);
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(const Key('team-NE')),
@@ -194,6 +215,8 @@ void main() {
 
     await jumpTo(tester, 1);
     await tapTeam(tester, 'SEA');
+    await tester.scrollUntilVisible(find.byKey(const Key('team-SEA')), 400);
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(const Key('team-SEA')),
@@ -219,6 +242,8 @@ void main() {
   ) async {
     await openSheet(tester);
     await tapTeam(tester, 'SEA');
+    await tester.scrollUntilVisible(find.byKey(const Key('team-SEA')), 400);
+    await tester.pumpAndSettle();
 
     await swipe(
       tester,
@@ -266,6 +291,8 @@ void main() {
     expect(find.byIcon(Icons.close), findsNothing);
 
     await tapTeam(tester, 'ARI');
+    await tester.scrollUntilVisible(find.byKey(const Key('team-ARI')), 400);
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(const Key('team-ARI')),
@@ -468,20 +495,20 @@ void main() {
     await tester.tap(jetsStar);
     await tester.pumpAndSettle();
     expect(teamIsSelected(tester, 'NYJ'), isFalse);
+    await tester.scrollUntilVisible(find.byKey(const Key('favorite-NYJ')), 400);
+    await tester.pumpAndSettle();
     expect(
-      find.descendant(of: jetsStar, matching: find.byIcon(Icons.star)),
+      find.descendant(
+        of: find.byKey(const Key('favorite-NYJ')),
+        matching: find.byIcon(Icons.star),
+      ),
       findsOneWidget,
-    );
-    expect(
-      tester.getTopLeft(find.byKey(const Key('game-NYJ-TEN'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const Key('game-ARI-LAC'))).dy),
     );
 
     await tapTeam(tester, 'NE');
-    expect(
-      tester.getTopLeft(find.byKey(const Key('game-NE-SEA'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const Key('game-NYJ-TEN'))).dy),
-    );
+    await tester.scrollUntilVisible(find.byKey(const Key('game-NE-SEA')), 400);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('game-NE-SEA')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -513,11 +540,15 @@ void main() {
 
     await tapTeam(tester, 'SEA');
     expect(find.text('Enter the team you picked for Week 1'), findsNothing);
+    await tester.scrollUntilVisible(find.byKey(const Key('team-SEA')), 400);
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await openSheet(tester, store: SharedPreferencesPickStore());
+    await tester.scrollUntilVisible(find.byKey(const Key('team-SEA')), 400);
+    await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byKey(const Key('team-SEA')),
@@ -529,9 +560,10 @@ void main() {
     await tester.tap(find.byKey(const Key('next-week')));
     await tester.pumpAndSettle();
     final arizona = find.byKey(const Key('team-ARI'));
-    await tester.scrollUntilVisible(arizona, 400);
+    await revealKey(tester, const Key('team-ARI'));
     await tester.tap(arizona);
     await tester.pumpAndSettle();
+    await revealKey(tester, const Key('team-ARI'));
     expect(
       find.descendant(
         of: find.byKey(const Key('team-ARI')),
