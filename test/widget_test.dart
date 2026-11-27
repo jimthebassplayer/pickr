@@ -504,11 +504,19 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Starred matchups float above the unused-favorite spread order.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('game-NYJ-TEN'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('game-ARI-LAC'))).dy),
+    );
 
     await tapTeam(tester, 'NE');
-    await tester.scrollUntilVisible(find.byKey(const Key('game-NE-SEA')), 400);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('game-NE-SEA')), findsOneWidget);
+    // The current pick floats above starred matchups.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('game-NE-SEA'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('game-NYJ-TEN'))).dy),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

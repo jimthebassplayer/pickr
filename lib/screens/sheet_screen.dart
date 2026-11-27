@@ -178,6 +178,8 @@ class _SheetScreenState extends State<SheetScreen> {
     final games = orderedGames(
       visibleGames(_week, _picks),
       used: teamsUsedBefore(_week, _picks),
+      pick: _picks[_week],
+      favorites: _favorites,
     );
     final hidden = everyRemainingGameHidden(_week, _picks);
     final footer = showUsedFooter(_week, _picks);

@@ -229,22 +229,48 @@ String? underdogTeam(Game game) {
   return spread < 0 ? game.home : game.away;
 }
 
-/// Unused favorites first (largest line first), then games whose favorite
-/// is used but the underdog is not (smallest line first), then games with
-/// no line. A pick'em uses home as the favorite and away as the underdog,
-/// so spread 0 falls to the bottom of group A or the top of group B.
-/// In [currentWeek] only, finished (locked) games sink below those groups,
-/// keeping the same A/B/no-line order inside that bottom block. Other
-/// weeks leave finished games in place. Both-used games, if passed in,
-/// go last. Ties break by kickoff, then away nickname, then original order.
-List<Game> orderedGames(List<Game> games, {required Set<String> used}) {
+/// The current pick floats first, then starred matchups, same as before.
+/// Inside the floated block and below it, unused favorites sort first
+/// (largest line first), then games whose favorite is used but the
+/// underdog is not (smallest line first), then games with no line.
+/// A pick'em uses home as the favorite and away as the underdog, so
+/// spread 0 falls to the bottom of group A or the top of group B.
+/// In [currentWeek] only, finished (locked) games sink below still-open
+/// games in the same float block, keeping the same A/B/no-line order.
+/// A current-week final still floats if it is the current pick or
+/// starred. Other weeks leave finished games in place. Both-used games,
+/// if passed in, go last. Ties break by kickoff, then away nickname,
+/// then original order.
+List<Game> orderedGames(
+  List<Game> games, {
+  required Set<String> used,
+  String? pick,
+  Set<String> favorites = const {},
+}) {
   final indexed = [
     for (var i = 0; i < games.length; i++) (game: games[i], index: i),
   ];
   indexed.sort(
-    (a, b) => _compareMatchups(a.game, b.game, used, a.index, b.index),
+    (a, b) => _compareMatchups(
+      a.game,
+      b.game,
+      used,
+      pick,
+      favorites,
+      a.index,
+      b.index,
+    ),
   );
   return [for (final item in indexed) item.game];
+}
+
+/// 0 = this week's pick, 1 = a starred team, 2 = everyone else.
+int _floatRank(Game game, String? pick, Set<String> favorites) {
+  if (pick != null && (game.away == pick || game.home == pick)) return 0;
+  if (favorites.contains(game.away) || favorites.contains(game.home)) {
+    return 1;
+  }
+  return 2;
 }
 
 enum _MatchupGroup { favoriteUnused, underdogUnused, noSpread, bothUsed }
@@ -263,7 +289,21 @@ bool _sinkFinishedCurrentWeek(Game game) {
   return game.week == currentWeek && game.isFinal;
 }
 
-int _compareMatchups(Game a, Game b, Set<String> used, int aIndex, int bIndex) {
+int _compareMatchups(
+  Game a,
+  Game b,
+  Set<String> used,
+  String? pick,
+  Set<String> favorites,
+  int aIndex,
+  int bIndex,
+) {
+  final byFloat = _floatRank(
+    a,
+    pick,
+    favorites,
+  ).compareTo(_floatRank(b, pick, favorites));
+  if (byFloat != 0) return byFloat;
   final aSink = _sinkFinishedCurrentWeek(a);
   final bSink = _sinkFinishedCurrentWeek(b);
   if (aSink != bSink) return aSink ? 1 : -1;

@@ -680,6 +680,115 @@ void main() {
     expect(week7.first.away, 'NYG');
   });
 
+  test('current pick and starred matchups float to the top', () {
+    const bigFavorite = Game(week: 9, away: 'BUF', home: 'MIN', spread: -10);
+    const midFavorite = Game(week: 9, away: 'ARI', home: 'SEA', spread: 10);
+    const smallFavorite = Game(week: 9, away: 'DAL', home: 'IND', spread: 3);
+    const noLineEarly = Game(week: 9, away: 'CLE', home: 'NO');
+    const noLineLate = Game(week: 9, away: 'NYJ', home: 'KC');
+    final games = [
+      smallFavorite,
+      bigFavorite,
+      midFavorite,
+      noLineEarly,
+      noLineLate,
+    ];
+
+    // No float: same A / no-line order as before.
+    expect(orderedGames(games, used: {}).map((game) => game.away), [
+      'BUF',
+      'ARI',
+      'DAL',
+      'CLE',
+      'NYJ',
+    ]);
+
+    // Starred matchups float above the rest. Current pick floats above stars.
+    expect(
+      orderedGames(
+        games,
+        used: {},
+        favorites: {'NYJ'},
+      ).map((game) => game.away),
+      ['NYJ', 'BUF', 'ARI', 'DAL', 'CLE'],
+    );
+    expect(
+      orderedGames(
+        games,
+        used: {},
+        pick: 'DAL',
+        favorites: {'NYJ'},
+      ).map((game) => game.away),
+      ['DAL', 'NYJ', 'BUF', 'ARI', 'CLE'],
+    );
+    expect(
+      orderedGames(gamesForWeek(7), used: {}, favorites: {'DEN'}).first.away,
+      'DEN',
+    );
+
+    // Within the starred block, unused favorites still sort ahead of
+    // unused underdogs, and current-week finals sink only inside the block.
+    const starredOpenFavorite = Game(
+      week: 12,
+      away: 'WSH',
+      home: 'ARI',
+      spread: -7.5,
+    );
+    const starredUsedFavorite = Game(
+      week: 12,
+      away: 'NO',
+      home: 'CIN',
+      spread: 9.5,
+    );
+    const starredFinished = Game(
+      week: 12,
+      away: 'CHI',
+      home: 'DET',
+      spread: -2.5,
+      awayScore: 39,
+      homeScore: 35,
+    );
+    const openFavorite = Game(week: 12, away: 'NE', home: 'LAC', spread: 1.5);
+    const finishedUnstarred = Game(
+      week: 12,
+      away: 'PHI',
+      home: 'DAL',
+      spread: 8.5,
+      awayScore: 39,
+      homeScore: 38,
+    );
+    expect(
+      orderedGames(
+        [
+          finishedUnstarred,
+          openFavorite,
+          starredFinished,
+          starredUsedFavorite,
+          starredOpenFavorite,
+        ],
+        used: {'CIN'},
+        favorites: {'WSH', 'NO', 'CHI'},
+      ).map((game) => game.away),
+      [
+        'WSH', // starred, open group A
+        'NO', // starred, open group B
+        'CHI', // starred current-week final, still in the float block
+        'NE', // not starred, open group A
+        'PHI', // not starred, current-week final sinks
+      ],
+    );
+
+    // A current-week final still floats when it is this week's pick.
+    expect(
+      orderedGames(
+        [openFavorite, starredFinished],
+        used: {},
+        pick: 'CHI',
+      ).map((game) => game.away),
+      ['CHI', 'NE'],
+    );
+  });
+
   test('favorites round-trip through storage encoding', () {
     expect(encodeFavorites({'SEA', 'GB'}), '["GB","SEA"]');
     expect(decodeFavorites('["SEA","NOPE"]'), {'SEA'});
