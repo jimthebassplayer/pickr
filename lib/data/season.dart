@@ -2,7 +2,7 @@
 ///
 /// When a week ends, fill that week's scores in the schedule and set
 /// [currentWeek] to the next week.
-const int currentWeek = 14;
+const int currentWeek = 15;
 
 const int seasonWeeks = 18;
 
