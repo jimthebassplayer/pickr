@@ -156,7 +156,7 @@ void main() {
         ('SEA', 'PHI', -11.5),
         ('CHI', 'BUF', 2.5),
         ('MIA', 'GB', 13.5),
-        ('IND', 'TEN', -1.5),
+        ('IND', 'TEN', 1.5),
         ('CLE', 'NYG', 2.5),
         ('BAL', 'PIT', 2.5),
         ('NO', 'TB', 6.5),
@@ -166,7 +166,7 @@ void main() {
         ('NYJ', 'ARI', -3.5),
         ('DEN', 'LV', -6.5),
         ('DAL', 'LAR', 3.5),
-        ('DET', 'MIN', 4.5),
+        ('DET', 'MIN', 3.5),
         ('NE', 'KC', 10.5),
       },
     );
@@ -952,7 +952,7 @@ void main() {
     expect(
       spreadSourceLine(15),
       'Spreads from Covers.com (majority line across sportsbooks), '
-      'updated Dec 15, 10:30 AM ET',
+      'updated Dec 15, 10:19 AM ET',
     );
     expect(spreadSourceLine(6), isEmpty);
     expect(spreadSourceLine(8), isEmpty);

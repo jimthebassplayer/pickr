@@ -33,7 +33,7 @@ const Map<int, SpreadSource> spreadSources = {
   ),
   15: SpreadSource(
     source: 'Covers.com (majority line across sportsbooks)',
-    updated: 'Dec 15, 10:30 AM ET',
+    updated: 'Dec 15, 10:19 AM ET',
   ),
 };
 
@@ -1649,7 +1649,7 @@ const List<Game> schedule = [
   Game(week: 15, away: 'SEA', home: 'PHI', spread: -11.5),
   Game(week: 15, away: 'CHI', home: 'BUF', spread: 2.5),
   Game(week: 15, away: 'MIA', home: 'GB', spread: 13.5),
-  Game(week: 15, away: 'IND', home: 'TEN', spread: -1.5),
+  Game(week: 15, away: 'IND', home: 'TEN', spread: 1.5),
   Game(week: 15, away: 'CLE', home: 'NYG', spread: 2.5),
   Game(week: 15, away: 'BAL', home: 'PIT', spread: 2.5),
   Game(week: 15, away: 'NO', home: 'TB', spread: 6.5),
@@ -1659,7 +1659,7 @@ const List<Game> schedule = [
   Game(week: 15, away: 'NYJ', home: 'ARI', spread: -3.5),
   Game(week: 15, away: 'DEN', home: 'LV', spread: -6.5),
   Game(week: 15, away: 'DAL', home: 'LAR', spread: 3.5),
-  Game(week: 15, away: 'DET', home: 'MIN', spread: 4.5),
+  Game(week: 15, away: 'DET', home: 'MIN', spread: 3.5),
   Game(week: 15, away: 'NE', home: 'KC', spread: 10.5),
 
   // Week 16

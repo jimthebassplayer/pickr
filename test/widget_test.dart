@@ -398,7 +398,7 @@ void main() {
     expect(
       find.text(
         'Spreads from Covers.com (majority line across sportsbooks), '
-        'updated Dec 15, 10:30 AM ET',
+        'updated Dec 15, 10:19 AM ET',
       ),
       findsOneWidget,
     );
