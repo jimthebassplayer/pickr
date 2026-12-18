@@ -337,35 +337,91 @@ void main() {
     );
   });
 
-  test('a used team stays visible until both teams are used', () {
-    final picks = {1: 'SEA'};
-    final week2 = visibleGames(2, picks);
-    expect(
-      week2.any((game) => game.away == 'SEA' && game.home == 'ARI'),
-      isTrue,
-    );
-    final seaAtArizona = week2.singleWhere(
-      (game) => game.away == 'SEA' && game.home == 'ARI',
-    );
-    expect(teamIsUsed('SEA', 2, picks), isTrue);
-    expect(teamIsUsed('ARI', 2, picks), isFalse);
-    expect(canPickTeam(seaAtArizona, 'SEA', picks), isFalse);
-    expect(canPickTeam(seaAtArizona, 'ARI', picks), isTrue);
+  test(
+    'a used team stays visible, and so does a game with both teams used',
+    () {
+      final picks = {1: 'SEA'};
+      final week2 = visibleGames(2, picks);
+      expect(
+        week2.any((game) => game.away == 'SEA' && game.home == 'ARI'),
+        isTrue,
+      );
+      final seaAtArizona = week2.singleWhere(
+        (game) => game.away == 'SEA' && game.home == 'ARI',
+      );
+      expect(teamIsUsed('SEA', 2, picks), isTrue);
+      expect(teamIsUsed('ARI', 2, picks), isFalse);
+      expect(canPickTeam(seaAtArizona, 'SEA', picks), isFalse);
+      expect(canPickTeam(seaAtArizona, 'ARI', picks), isTrue);
 
-    expect(visibleGames(1, {1: 'SEA'}), hasLength(16));
-    expect(showUsedFooter(1, {1: 'SEA'}), isFalse);
-    expect(showUsedFooter(2, picks), isTrue);
+      expect(visibleGames(1, {1: 'SEA'}), hasLength(16));
+      expect(showUsedFooter(1, {1: 'SEA'}), isFalse);
+      expect(showUsedFooter(2, picks), isTrue);
 
-    final both = {1: 'ATL', 2: 'GB'};
-    expect(
-      visibleGames(
+      final both = {1: 'ATL', 2: 'GB'};
+      expect(
+        visibleGames(
+          3,
+          both,
+        ).any((game) => game.away == 'ATL' && game.home == 'GB'),
+        isTrue,
+      );
+      expect(visibleGames(3, both), hasLength(gamesForWeek(3).length));
+      final bothUsed = visibleGames(
         3,
         both,
-      ).any((game) => game.away == 'ATL' && game.home == 'GB'),
-      isFalse,
+      ).singleWhere((game) => game.away == 'ATL' && game.home == 'GB');
+      expect(canPickTeam(bothUsed, 'ATL', both), isFalse);
+      expect(canPickTeam(bothUsed, 'GB', both), isFalse);
+      expect(cardIsDimmed(bothUsed, both), isTrue);
+      final oneUsed = visibleGames(
+        3,
+        both,
+      ).firstWhere((game) => game.away != 'ATL' && game.home != 'GB');
+      expect(cardIsDimmed(oneUsed, both), isFalse);
+    },
+  );
+
+  test('both-used games sink to the bottom, largest line first', () {
+    const openFavorite = Game(week: 9, away: 'BUF', home: 'MIN', spread: -10);
+    const openUnderdog = Game(week: 9, away: 'NO', home: 'CIN', spread: 9.5);
+    const openNoLine = Game(week: 9, away: 'CLE', home: 'PIT');
+    const bothSmall = Game(week: 9, away: 'ATL', home: 'GB', spread: 2.5);
+    const bothBig = Game(week: 9, away: 'DAL', home: 'NYG', spread: -7.5);
+    const bothMid = Game(week: 9, away: 'SEA', home: 'ARI', spread: 4.5);
+    const bothNoLine = Game(week: 9, away: 'TEN', home: 'JAX');
+    final used = {'CIN', 'ATL', 'GB', 'DAL', 'NYG', 'SEA', 'ARI', 'TEN', 'JAX'};
+
+    expect(
+      orderedGames([
+        bothSmall,
+        openNoLine,
+        bothNoLine,
+        openUnderdog,
+        bothBig,
+        openFavorite,
+        bothMid,
+      ], used: used).map((game) => '${game.away}@${game.home}'),
+      [
+        'BUF@MIN', // group A
+        'NO@CIN', // group B
+        'CLE@PIT', // no line
+        'DAL@NYG', // both used, 7.5
+        'SEA@ARI', // both used, 4.5
+        'ATL@GB', // both used, 2.5
+        'TEN@JAX', // both used, no line
+      ],
     );
-    expect(everyRemainingGameHidden(3, both), isFalse);
-    expect(visibleGames(3, both), isNotEmpty);
+
+    // A starred both-used game still stays at the bottom.
+    expect(
+      orderedGames(
+        [bothBig, openFavorite, openUnderdog],
+        used: used,
+        favorites: {'DAL'},
+      ).map((game) => game.away),
+      ['BUF', 'NO', 'DAL'],
+    );
   });
 
   test('changing a pick drops a later pick of that team only', () {

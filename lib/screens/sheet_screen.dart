@@ -181,7 +181,6 @@ class _SheetScreenState extends State<SheetScreen> {
       pick: _picks[_week],
       favorites: _favorites,
     );
-    final hidden = everyRemainingGameHidden(_week, _picks);
     final footer = showUsedFooter(_week, _picks);
 
     return Scaffold(
@@ -333,17 +332,6 @@ class _SheetScreenState extends State<SheetScreen> {
                 Expanded(
                   child: games.isEmpty
                       ? const SizedBox.expand()
-                      : hidden
-                      ? Text(
-                          bothUsedMessage,
-                          key: const Key('both-used'),
-                          style: const TextStyle(
-                            fontFamily: kBodyFont,
-                            fontSize: 16,
-                            height: 1.35,
-                            color: AppColors.text,
-                          ),
-                        )
                       : KeyedSubtree(
                           key: ValueKey(
                             '$_week|${_picks[_week]}|${(_favorites.toList()..sort()).join(',')}',

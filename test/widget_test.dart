@@ -302,18 +302,65 @@ void main() {
     );
   });
 
-  testWidgets('a game is hidden only when both teams were already used', (
+  double cardOpacity(WidgetTester tester, Key key) {
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(of: find.byKey(key), matching: find.byType(Opacity)).first,
+    );
+    return opacity.opacity;
+  }
+
+  testWidgets('a both-used game is listed grayed out at the bottom', (
     tester,
   ) async {
     await openSheet(tester, store: MemoryPickStore({1: 'ATL', 2: 'GB'}));
     await jumpTo(tester, 3);
 
-    expect(find.byKey(const Key('game-ATL-GB')), findsNothing);
-    expect(find.byKey(const Key('team-ATL')), findsNothing);
-    expect(find.byKey(const Key('team-GB')), findsNothing);
-    await tester.scrollUntilVisible(find.byKey(const Key('game-LAC-BUF')), 400);
-    expect(find.byKey(const Key('game-LAC-BUF')), findsOneWidget);
+    final bothUsed = find.byKey(const Key('game-ATL-GB'));
+    expect(bothUsed, findsNothing); // built lazily, below the fold
+    await tester.scrollUntilVisible(bothUsed, 400);
+    await tester.pumpAndSettle();
+    expect(bothUsed, findsOneWidget);
+    expect(cardOpacity(tester, const Key('game-ATL-GB')), 0.45);
+
+    // It is the last card in the list: nothing follows it.
+    final list = find.byKey(const Key('matchup-list'));
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(list, const Offset(0, -800));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    final cards = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('game-'),
+    );
+    final built = cards.evaluate().toList();
+    expect(built.last.widget.key, const Key('game-ATL-GB'));
+    final bottom = tester.getRect(bothUsed).bottom;
+    for (final card in built) {
+      if (card.widget.key == const Key('game-ATL-GB')) continue;
+      expect(tester.getRect(find.byWidget(card.widget)).top, lessThan(bottom));
+      expect(
+        tester
+            .widget<Opacity>(
+              find
+                  .ancestor(
+                    of: find.byWidget(card.widget),
+                    matching: find.byType(Opacity),
+                  )
+                  .first,
+            )
+            .opacity,
+        1,
+      );
+    }
     expect(find.text(usedFooter), findsOneWidget);
+
+    // Neither team can be picked.
+    await tapTeam(tester, 'ATL');
+    await tapTeam(tester, 'GB');
+    expect(teamIsSelected(tester, 'ATL'), isFalse);
+    expect(teamIsSelected(tester, 'GB'), isFalse);
   });
 
   testWidgets('future weeks show matchups before earlier picks are in', (
@@ -611,4 +658,4 @@ void main() {
 
 const String usedFooter =
     "A team you've already used can't be picked again. "
-    'A game is hidden only when both teams are used.';
+    'A game where both teams are used is shown grayed out at the bottom.';

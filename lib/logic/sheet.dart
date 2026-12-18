@@ -112,13 +112,15 @@ Set<String> teamsUsedBefore(int week, Map<int, String> picks) {
   };
 }
 
-/// A game is hidden only when both of its teams were picked in an earlier week.
+/// Every game of [week] is listed. A game whose teams were both picked in an
+/// earlier week stays on the sheet, grayed out at the bottom.
 List<Game> visibleGames(int week, Map<int, String> picks) {
-  final used = teamsUsedBefore(week, picks);
-  return [
-    for (final game in gamesForWeek(week))
-      if (!used.contains(game.away) || !used.contains(game.home)) game,
-  ];
+  return gamesForWeek(week);
+}
+
+/// True when both teams were picked in an earlier week.
+bool gameBothTeamsUsed(Game game, Set<String> used) {
+  return used.contains(game.away) && used.contains(game.home);
 }
 
 bool teamIsUsed(String code, int week, Map<int, String> picks) {
@@ -165,7 +167,9 @@ bool canPickTeam(Game game, String code, Map<int, String> picks) {
 
 /// Only a closed current week, or a final game in the open week, is dimmed.
 /// Earlier and future weeks stay readable so the slate can be looked through.
+/// A game whose teams were both used in earlier weeks is always grayed out.
 bool cardIsDimmed(Game game, Map<int, String> picks) {
+  if (gameBothTeamsUsed(game, teamsUsedBefore(game.week, picks))) return true;
   if (weekPhase(game.week) != WeekPhase.current) return false;
   return !gameAcceptsPicks(game, picks);
 }
@@ -238,9 +242,11 @@ String? underdogTeam(Game game) {
 /// In [currentWeek] only, finished (locked) games sink below still-open
 /// games in the same float block, keeping the same A/B/no-line order.
 /// A current-week final still floats if it is the current pick or
-/// starred. Other weeks leave finished games in place. Both-used games,
-/// if passed in, go last. Ties break by kickoff, then away nickname,
-/// then original order.
+/// starred. Other weeks leave finished games in place.
+/// Games where both teams are already used always go last, below every
+/// other game, even when starred or a current-week final. Among them,
+/// lined games come first, largest line first, then games with no line.
+/// Ties break by kickoff, then away nickname, then original order.
 List<Game> orderedGames(
   List<Game> games, {
   required Set<String> used,
@@ -298,6 +304,19 @@ int _compareMatchups(
   int aIndex,
   int bIndex,
 ) {
+  final aBothUsed = gameBothTeamsUsed(a, used);
+  final bBothUsed = gameBothTeamsUsed(b, used);
+  if (aBothUsed != bBothUsed) return aBothUsed ? 1 : -1;
+  if (aBothUsed && bBothUsed) {
+    final aLined = a.spread != null;
+    final bLined = b.spread != null;
+    if (aLined != bLined) return aLined ? -1 : 1;
+    if (aLined && bLined) {
+      final bySpread = b.spread!.abs().compareTo(a.spread!.abs());
+      if (bySpread != 0) return bySpread;
+    }
+    return _compareKickoffThenAway(a, b, aIndex, bIndex);
+  }
   final byFloat = _floatRank(
     a,
     pick,
@@ -375,7 +394,7 @@ const String bothUsedMessage =
 
 const String usedFooter =
     "A team you've already used can't be picked again. "
-    'A game is hidden only when both teams are used.';
+    'A game where both teams are used is shown grayed out at the bottom.';
 
 bool showUsedFooter(int week, Map<int, String> picks) {
   return teamsUsedBefore(week, picks).isNotEmpty;
