@@ -10,7 +10,7 @@ import 'package:pickr/persistence/pick_store.dart';
 void main() {
   test('schedule covers the posted 2026 slate', () {
     expect(teamNicknames, hasLength(32));
-    expect(currentWeek, 16);
+    expect(currentWeek, 17);
     expect(seasonWeeks, 18);
 
     for (var week = 1; week <= 4; week++) {
@@ -176,31 +176,60 @@ void main() {
 
     final week16 = gamesForWeek(16);
     expect(week16, hasLength(16));
-    expect(week16.every((game) => !game.isFinal), isTrue);
+    expect(week16.every((game) => game.isFinal), isTrue);
     expect(week16.every((game) => game.spread != null), isTrue);
     expect(
-      {for (final game in week16) (game.away, game.home, game.spread)},
       {
-        ('HOU', 'PHI', -6.5),
-        ('GB', 'CHI', 3.5),
-        ('BUF', 'DEN', -3.5),
-        ('LAR', 'SEA', 3.5),
-        ('TB', 'ATL', -2.5),
-        ('CIN', 'IND', -7.5),
-        ('WSH', 'MIN', 6.5),
-        ('CAR', 'PIT', -2.5),
-        ('LAC', 'MIA', -4.5),
-        ('ARI', 'NO', 6.5),
-        ('NE', 'NYJ', 1.5),
-        ('CLE', 'BAL', 2.5),
-        ('TEN', 'LV', 2.5),
-        ('SF', 'KC', -3.5),
-        ('JAX', 'DAL', -3.5),
-        ('NYG', 'DET', 5.5),
+        for (final game in week16)
+          (game.away, game.home, game.awayScore, game.homeScore),
+      },
+      {
+        ('HOU', 'PHI', 17, 13),
+        ('GB', 'CHI', 19, 21),
+        ('BUF', 'DEN', 24, 20),
+        ('LAR', 'SEA', 13, 20),
+        ('TB', 'ATL', 26, 9),
+        ('CIN', 'IND', 41, 23),
+        ('WSH', 'MIN', 17, 10),
+        ('CAR', 'PIT', 16, 6),
+        ('LAC', 'MIA', 22, 20),
+        ('ARI', 'NO', 16, 41),
+        ('NE', 'NYJ', 0, 34),
+        ('CLE', 'BAL', 20, 23),
+        ('TEN', 'LV', 10, 16),
+        ('SF', 'KC', 9, 20),
+        ('JAX', 'DAL', 30, 24),
+        ('NYG', 'DET', 10, 17),
       },
     );
 
-    const futureCounts = {17: 16, 18: 16};
+    final week17 = gamesForWeek(17);
+    expect(week17, hasLength(16));
+    expect(week17.every((game) => !game.isFinal), isTrue);
+    expect(week17.every((game) => game.spread != null), isTrue);
+    expect(
+      {for (final game in week17) (game.away, game.home, game.spread)},
+      {
+        ('BAL', 'CIN', 8.5),
+        ('DEN', 'NE', -2.5),
+        ('KC', 'LAC', -6.5),
+        ('LAR', 'TB', -3.5),
+        ('WSH', 'JAX', 6.5),
+        ('NO', 'ATL', -2.5),
+        ('IND', 'CLE', 4.5),
+        ('NYG', 'DAL', 2.5),
+        ('PIT', 'TEN', -1.5),
+        ('BUF', 'MIA', -16.5),
+        ('MIN', 'NYJ', -4.5),
+        ('SEA', 'CAR', -3.5),
+        ('LV', 'ARI', -5.5),
+        ('DET', 'CHI', 4.5),
+        ('PHI', 'SF', 16.5),
+        ('HOU', 'GB', 3.5),
+      },
+    );
+
+    const futureCounts = {18: 16};
     for (final entry in futureCounts.entries) {
       final games = gamesForWeek(entry.key);
       expect(games, hasLength(entry.value), reason: 'week ${entry.key}');
@@ -494,6 +523,7 @@ void main() {
     const throughFourteen = {...throughThirteen, 14: 'MIN'};
     const throughFifteen = {...throughFourteen, 15: 'SF'};
     const throughSixteen = {...throughFifteen, 16: 'HOU'};
+    const throughSeventeen = {...throughSixteen, 17: 'BAL'};
     expect(weekInstruction(1, {}), 'Enter the team you picked for Week 1');
     expect(weekInstruction(1, {1: 'SEA'}), isEmpty);
     expect(weekInstruction(2, {}), "You haven't picked for Week 1 yet.");
@@ -503,10 +533,10 @@ void main() {
     );
     expect(weekInstruction(2, {1: 'SEA', 2: 'ARI'}), isEmpty);
     expect(
-      weekInstruction(16, {}),
-      'Week 16 stays closed until Weeks 1–15 are filled in.',
+      weekInstruction(17, {}),
+      'Week 17 stays closed until Weeks 1–16 are filled in.',
     );
-    expect(weekInstruction(16, throughFifteen), isEmpty);
+    expect(weekInstruction(17, throughSixteen), isEmpty);
     expect(weekAcceptsPicks(1, {}), isTrue);
     expect(weekAcceptsPicks(2, {}), isFalse);
     expect(weekAcceptsPicks(2, {1: 'SEA'}), isTrue);
@@ -518,9 +548,9 @@ void main() {
       weekAcceptsPicks(6, {1: 'NE', 2: 'GB', 3: 'KC', 4: 'DAL', 5: 'SEA'}),
       isTrue,
     );
-    expect(weekAcceptsPicks(16, throughFifteen), isTrue);
-    expect(weekAcceptsPicks(17, throughFifteen), isFalse);
-    expect(weekAcceptsPicks(17, throughSixteen), isFalse);
+    expect(weekAcceptsPicks(17, throughSixteen), isTrue);
+    expect(weekAcceptsPicks(18, throughSixteen), isFalse);
+    expect(weekAcceptsPicks(18, throughSeventeen), isFalse);
 
     expect(
       futureWeekInstruction(6, posted: false),
@@ -532,13 +562,13 @@ void main() {
       'Week 6 — look only, not open for picks.',
     );
     expect(
-      weekInstruction(17, {}),
+      weekInstruction(18, {}),
       "You haven't picked for Week 1, Week 2, Week 3, Week 4, Week 5, Week 6, "
-      'Week 7, Week 8, Week 9, Week 10, Week 11, Week 12, Week 13, Week 14, Week 15, Week 16 yet.',
+      'Week 7, Week 8, Week 9, Week 10, Week 11, Week 12, Week 13, Week 14, Week 15, Week 16, Week 17 yet.',
     );
     expect(
-      weekInstruction(17, throughSixteen),
-      'Week 17 — look only, not open for picks.',
+      weekInstruction(18, throughSeventeen),
+      'Week 18 — look only, not open for picks.',
     );
 
     expect(selectBlockedMessage(1, {}), isNull);
@@ -558,56 +588,56 @@ void main() {
     final caughtUpPicks = {1: 'NE', 2: 'GB', 3: 'KC', 4: 'DAL'};
     final throughFive = {...caughtUpPicks, 5: 'SEA'};
     expect(
-      selectBlockedMessage(17, throughFive),
+      selectBlockedMessage(18, throughFive),
       "You haven't picked for Week 6, Week 7, Week 8, Week 9, Week 10, "
-      'Week 11, Week 12, Week 13, Week 14, Week 15, Week 16 yet.',
+      'Week 11, Week 12, Week 13, Week 14, Week 15, Week 16, Week 17 yet.',
     );
     expect(selectBlockedMessage(6, throughFive), isNull);
-    expect(selectBlockedMessage(16, throughFifteen), isNull);
+    expect(selectBlockedMessage(17, throughSixteen), isNull);
     expect(
-      selectBlockedMessage(17, throughSixteen),
-      'Week 17 — look only, not open for picks.',
+      selectBlockedMessage(18, throughSeventeen),
+      'Week 18 — look only, not open for picks.',
     );
     expect(selectBlockedMessage(5, caughtUpPicks), isNull);
 
     expect(
       stillOpenLine({}),
       'Still open: Week 1, Week 2, Week 3, Week 4, Week 5, Week 6, Week 7, '
-      'Week 8, Week 9, Week 10, Week 11, Week 12, Week 13, Week 14, Week 15',
+      'Week 8, Week 9, Week 10, Week 11, Week 12, Week 13, Week 14, Week 15, Week 16',
     );
     expect(
       stillOpenLine({1: 'NE', 3: 'KC'}),
       'Still open: Week 2, Week 4, Week 5, Week 6, Week 7, Week 8, Week 9, '
-      'Week 10, Week 11, Week 12, Week 13, Week 14, Week 15',
+      'Week 10, Week 11, Week 12, Week 13, Week 14, Week 15, Week 16',
     );
-    expect(stillOpenLine(throughFifteen), isEmpty);
+    expect(stillOpenLine(throughSixteen), isEmpty);
 
-    expect(weekMenuLabel(16, {}), 'Week 16 · this week');
+    expect(weekMenuLabel(17, {}), 'Week 17 · this week');
     expect(weekMenuLabel(2, {}), 'Week 2 · needs a pick');
     expect(weekMenuLabel(2, {2: 'GB'}), 'Week 2');
-    expect(weekMenuLabel(17, {}), 'Week 17');
+    expect(weekMenuLabel(18, {}), 'Week 18');
 
     final openFinal = Game(
-      week: 16,
+      week: 17,
       away: 'BUF',
       home: 'MIN',
       spread: -3,
       awayScore: 10,
       homeScore: 20,
     );
-    const caughtUp = throughFifteen;
+    const caughtUp = throughSixteen;
     expect(gameAcceptsPicks(openFinal, caughtUp), isFalse);
     expect(cardIsDimmed(openFinal, caughtUp), isTrue);
-    final week16Open = gamesForWeek(16).first;
-    expect(cardIsDimmed(week16Open, {}), isTrue);
-    expect(cardIsDimmed(week16Open, caughtUp), isFalse);
-    expect(gameAcceptsPicks(week16Open, caughtUp), isTrue);
+    final week17Open = gamesForWeek(17).first;
+    expect(cardIsDimmed(week17Open, {}), isTrue);
+    expect(cardIsDimmed(week17Open, caughtUp), isFalse);
+    expect(gameAcceptsPicks(week17Open, caughtUp), isTrue);
     expect(cardIsDimmed(gamesForWeek(2).first, {}), isFalse);
-    expect(cardIsDimmed(gamesForWeek(17).first, {}), isFalse);
-    expect(cardIsDimmed(gamesForWeek(17).first, caughtUp), isFalse);
+    expect(cardIsDimmed(gamesForWeek(18).first, {}), isFalse);
+    expect(cardIsDimmed(gamesForWeek(18).first, caughtUp), isFalse);
     expect(
       gameAcceptsPicks(
-        const Game(week: 16, away: 'MIA', home: 'BUF', spread: 16.5),
+        const Game(week: 17, away: 'MIA', home: 'BUF', spread: 16.5),
         caughtUp,
       ),
       isTrue,
@@ -635,9 +665,9 @@ void main() {
   });
 
   test('matchups sort unused favorites ahead of unused underdogs', () {
-    const bigFavorite = Game(week: 16, away: 'TEN', home: 'JAX', spread: 14.5);
-    const midFavorite = Game(week: 16, away: 'WSH', home: 'ARI', spread: -7.5);
-    const smallFavorite = Game(week: 16, away: 'NE', home: 'LAC', spread: 1.5);
+    const bigFavorite = Game(week: 17, away: 'TEN', home: 'JAX', spread: 14.5);
+    const midFavorite = Game(week: 17, away: 'WSH', home: 'ARI', spread: -7.5);
+    const smallFavorite = Game(week: 17, away: 'NE', home: 'LAC', spread: 1.5);
 
     // Unused favorites: largest line first, then smaller.
     expect(
@@ -650,19 +680,19 @@ void main() {
     );
 
     const usedBigFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'NO',
       home: 'CIN',
       spread: 9.5,
     );
     const usedMidFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'PHI',
       home: 'DAL',
       spread: 8.5,
     );
     const usedSmallFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'ATL',
       home: 'MIN',
       spread: 6.5,
@@ -684,8 +714,8 @@ void main() {
       ['WSH', 'NE', 'ATL', 'PHI', 'NO'],
     );
 
-    const pickEmHomeUnused = Game(week: 16, away: 'GB', home: 'DET', spread: 0);
-    const pickEmHomeUsed = Game(week: 16, away: 'DAL', home: 'NYG', spread: 0);
+    const pickEmHomeUnused = Game(week: 17, away: 'GB', home: 'DET', spread: 0);
+    const pickEmHomeUsed = Game(week: 17, away: 'DAL', home: 'NYG', spread: 0);
 
     expect(favoredTeam(pickEmHomeUnused), 'DET');
     expect(underdogTeam(pickEmHomeUnused), 'GB');
@@ -723,14 +753,14 @@ void main() {
     );
 
     final earlierKickoff = Game(
-      week: 16,
+      week: 17,
       away: 'SEA',
       home: 'SF',
       spread: 3.5,
       kickoff: DateTime.utc(2026, 11, 29, 18, 0),
     );
     final laterKickoff = Game(
-      week: 16,
+      week: 17,
       away: 'NYJ',
       home: 'MIA',
       spread: 3.5,
@@ -746,14 +776,14 @@ void main() {
 
     // Same kickoff and spread: away nickname, then original (stable) order.
     final first = Game(
-      week: 16,
+      week: 17,
       away: 'CHI',
       home: 'DET',
       spread: -2.5,
       kickoff: DateTime.utc(2026, 11, 26, 18, 0),
     );
     final second = Game(
-      week: 16,
+      week: 17,
       away: 'CHI',
       home: 'GB',
       spread: -2.5,
@@ -770,13 +800,13 @@ void main() {
     ]);
 
     final sameIdentityFirst = Game(
-      week: 16,
+      week: 17,
       away: 'KC',
       home: 'BUF',
       spread: 2.5,
     );
     final sameIdentitySecond = Game(
-      week: 16,
+      week: 17,
       away: 'KC',
       home: 'BUF',
       spread: 2.5,
@@ -792,11 +822,11 @@ void main() {
 
     // Current-week finals sink below still-open games, but keep A/B
     // order inside that bottom block. Other weeks stay put.
-    const openFavorite = Game(week: 16, away: 'NE', home: 'LAC', spread: 1.5);
-    const openUnderdog = Game(week: 16, away: 'ATL', home: 'MIN', spread: 6.5);
-    const openNoLine = Game(week: 16, away: 'CLE', home: 'NO');
+    const openFavorite = Game(week: 17, away: 'NE', home: 'LAC', spread: 1.5);
+    const openUnderdog = Game(week: 17, away: 'ATL', home: 'MIN', spread: 6.5);
+    const openNoLine = Game(week: 17, away: 'CLE', home: 'NO');
     const finishedBigFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'TEN',
       home: 'JAX',
       spread: 14.5,
@@ -804,7 +834,7 @@ void main() {
       homeScore: 20,
     );
     const finishedSmallFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'WSH',
       home: 'ARI',
       spread: -7.5,
@@ -812,7 +842,7 @@ void main() {
       homeScore: 20,
     );
     const finishedUnderdog = Game(
-      week: 16,
+      week: 17,
       away: 'NO',
       home: 'CIN',
       spread: 9.5,
@@ -909,28 +939,28 @@ void main() {
     // Within the starred block, unused favorites still sort ahead of
     // unused underdogs, and current-week finals sink only inside the block.
     const starredOpenFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'WSH',
       home: 'ARI',
       spread: -7.5,
     );
     const starredUsedFavorite = Game(
-      week: 16,
+      week: 17,
       away: 'NO',
       home: 'CIN',
       spread: 9.5,
     );
     const starredFinished = Game(
-      week: 16,
+      week: 17,
       away: 'CHI',
       home: 'DET',
       spread: -2.5,
       awayScore: 39,
       homeScore: 35,
     );
-    const openFavorite = Game(week: 16, away: 'NE', home: 'LAC', spread: 1.5);
+    const openFavorite = Game(week: 17, away: 'NE', home: 'LAC', spread: 1.5);
     const finishedUnstarred = Game(
-      week: 16,
+      week: 17,
       away: 'PHI',
       home: 'DAL',
       spread: 8.5,
@@ -1044,6 +1074,11 @@ void main() {
       spreadSourceLine(16),
       'Spreads from Covers.com (majority line across sportsbooks), '
       'updated Dec 22, 10:25 AM ET',
+    );
+    expect(
+      spreadSourceLine(17),
+      'Spreads from Covers.com (majority line across sportsbooks), '
+      'updated Dec 29, 10:28 AM ET',
     );
     expect(spreadSourceLine(6), isEmpty);
     expect(spreadSourceLine(8), isEmpty);
